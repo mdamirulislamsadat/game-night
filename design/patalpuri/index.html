@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="S.A.D.A.T.">
+<title>Game Night · The Tunnel</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../design.css">
+<link rel="stylesheet" href="../games/games.css">
+<style>
+  body { overflow: auto; background: #0e1030; }
+  .page { gap: 26px; }
+  .back { color: #ffd36b; }
+  .world { display: grid; gap: 26px; }
+  .world > header h1 { overflow-wrap: anywhere; font: 400 clamp(19px, 5vw, 46px)/1.25 var(--pixel-big); color: #ffd36b; text-shadow: 3px 3px 0 #0e1030; letter-spacing: .02em; margin: 0; }
+  .world > header p { font-size: 18px; line-height: 1.55; max-width: 72ch; margin: 8px 0 0; }
+  .world h2 { font: 400 20px/1.3 var(--pixel); color: #8fd1ff; letter-spacing: .06em; margin: 0; text-transform: uppercase; }
+  .world .intro { font-size: 17px; margin: 0; max-width: 72ch; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; align-items: start; }
+  .tale .from { font: 700 11px var(--body); letter-spacing: .14em; color: #8fd1ff; text-transform: uppercase; }
+  .tale h3 .bn, .who h3 .bn { display: block; font: 700 22px/1.3 var(--bangla); color: #fff; letter-spacing: 0; text-transform: none; margin-bottom: 2px; }
+  .tale p, .who p { margin: 6px 0 0; }
+  .tale .tw, .who .tw { color: #ffd36b; }
+  .tale .meet { font-size: 15px; opacity: .9; }
+  .tale.boss { border-color: #ff6a78 !important; }
+  .comp { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 10px; }
+  .comp li { display: grid; gap: 2px; background: #1d2050; border: 3px solid #f4e9c8; padding: 10px 12px; font-size: 16px; }
+  .comp li b { font-size: 17px; }
+  .comp .bn { font-family: var(--bangla); }
+  .bnh { font: 700 .62em var(--bangla); color: #fff; margin-left: .3em; letter-spacing: 0; text-shadow: none; }
+  .spirit .what { font-style: italic; opacity: .9; }
+  .spirit.k-kind { border-color: #6fe07a !important; }
+  .spirit.k-bargain { border-color: #ffd36b !important; }
+  .spirit.k-knowing { border-color: #8fd1ff !important; }
+  .spirit.k-trickster { border-color: #c79bff !important; }
+  .spirit.k-hostile { border-color: #ff6a78 !important; }
+  .spirit h3 { font-size: 22px !important; }
+  .build { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); gap: 10px; }
+  .build span { display: grid; place-items: center; text-align: center; min-height: 70px; padding: 8px; background: #1d2050; border: 3px dashed #8fd1ff; font: 400 14px/1.4 var(--pixel); }
+  .build span.b { border-style: solid; border-color: #ff6a78; }
+  .src a { color: #8fd1ff; }
+  .sign { color: #f4e9c8; }
+</style>
+</head>
+<body>
+<div class="page">
+  <a class="back" href="../games/#doom">← THE EIGHT GAMES</a>
+  <section class="world game look-pixel">
+    <header>
+      <h1>THE TUNNEL <span class="bnh">সুড়ঙ্গ</span></h1>
+      <p>The world of PATALPURI. Old Dhaka says there is a tunnel under Lalbagh Fort, and whoever goes in never comes back: soldiers, an elephant, even the dogs sent after them. The tunnel doesn’t stop under the Buriganga. It runs under all of Bengal, and every story Bengal ever told lives down there: Thakurmar Jhuli, the Mangal poems, the puthi, the Mymensingh ballads, Tagore, Sukumar Ray, the scroll painters, the ghost lore. Sources are at the bottom.</p>
+    </header>
+
+    <h2>How a game is built</h2>
+    <div class="build"><span>THE MOUTH<br>Lalbagh Fort</span><span>FLOOR 1<br>a tale from 17</span><span>FLOOR 2<br>a tale from 16</span><span>FLOOR 3<br>a tale from 15</span><span class="b">BOSS<br>1 of 5</span></div>
+    <p class="intro">Seventeen floor-tales and five bosses make 20,400 different dungeons. Each tale brings its own monsters, spirits, rule twist and narration.</p>
+
+    <h2>The seventeen floor-tales</h2>
+    <div class="grid" id="tales"></div>
+
+    <h2>The five bosses</h2>
+    <div class="grid" id="bosses"></div>
+
+    <h2>Party Leaders: who you play</h2>
+    <p class="intro">Pick one. Each has hearts, a power and a quest of their own, worth Fame if you finish it.</p>
+    <div class="grid" id="leaders"></div>
+
+    <h2>Companions: your band</h2>
+    <p class="intro">Recruited in rooms, rescued, or bought at the haat. Each adds a dice trick. You can lead three.</p>
+    <ul class="comp" id="companions"></ul>
+
+    <h2>Spirits, by what they do</h2>
+    <div class="grid" id="spirits"></div>
+
+    <h2>The dangerous ones</h2>
+    <p class="intro">Every monster fights in its own way. These are the worst.</p>
+    <ul class="comp" id="danger"></ul>
+
+    <h2>What spirits ask for</h2>
+    <div class="blk"><ul id="asks"></ul></div>
+
+    <h2>Sources</h2>
+    <div class="blk src"><ul id="sources"></ul></div>
+  </section>
+  <p class="sign">Created by <b>S.A.D.A.T.</b></p>
+</div>
+<script type="module" src="doom.js"></script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="S.A.D.A.T.">
+<title>Sonargaon · How to play</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../design.css">
+<link rel="stylesheet" href="sonargaon.css">
+</head>
+<body>
+<div class="app">
+  <aside class="rail" aria-label="Menu">
+    <a href="../" title="Back to the menu" aria-label="Back to the menu"><svg viewBox="0 0 24 24"><path d="M3 11 L12 3 L21 11 V21 H14 V14 H10 V21 H3 Z" fill="currentColor"/></svg></a>
+    <button type="button" data-tab="lesson" title="How to play" aria-label="How to play"><svg viewBox="0 0 24 24"><path d="M3 5 C6 4 9 4 12 6 C15 4 18 4 21 5 V19 C18 18 15 18 12 20 C9 18 6 18 3 19 Z M12 6 V20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+    <button type="button" data-tab="rules" title="Rules" aria-label="Rules"><svg viewBox="0 0 24 24"><path d="M5 3 H15 L19 7 V21 H5 Z M15 3 V7 H19 M8 11 H16 M8 15 H16" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+    <span class="voicelabel">SUBTITLES</span>
+    <button type="button" class="lang" data-lang="en" aria-pressed="false">EN</button>
+    <button type="button" class="lang bn on" data-lang="bn" aria-pressed="true">বাংলা</button>
+    <span class="credit">Created by <b>S.A.D.A.T.</b></span>
+  </aside>
+
+  <header class="top">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 L42 13.5 V34.5 L24 45 L6 34.5 V13.5 Z" fill="#f3ead8" stroke="#1d1722" stroke-width="3" stroke-linejoin="round"/><path d="M14 30 Q24 22 34 30 M24 14 V30 M18 18 L24 14 L30 18" fill="none" stroke="#13867f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div><h1>SONARGAON</h1><p>ROLL · SAIL · BUILD</p></div>
+    </div>
+    <span class="spacer"></span>
+    <div class="lesson-card"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 5 C6 4 9 4 12 6 C15 4 18 4 21 5 V19 C18 18 15 18 12 20 C9 18 6 18 3 19 Z" fill="none" stroke="#1d1722" stroke-width="2"/></svg><div><b>HOW TO PLAY</b><div class="bar"><i id="bar" style="width:0%"></i></div></div><span class="count" id="count">1/12</span></div>
+    <div class="led" id="led">DANGER SIGNAL<b id="sig">06</b></div>
+  </header>
+
+  <main class="table" id="table">
+    <div class="scene" id="scene"></div>
+    <div class="overlay" id="overlay"></div>
+    <div class="turnbar"><span class="chip" id="turnChip"></span><span class="who" id="turnWho">RAFIQ'S TURN</span><span class="beats"><span data-beat="roll">ROLL</span><span data-beat="sail">SAIL</span><span data-beat="build">BUILD</span></span></div>
+    <div class="todo pixel" id="todo">Press START</div>
+    <div class="phone" id="phone" hidden></div>
+    <div class="tradebox" id="tradebox" hidden></div>
+    <div class="banner" id="banner" hidden></div>
+    <div class="sub" id="sub" aria-live="polite"></div>
+    <div class="viewctl" role="toolbar" aria-label="View">
+      <button type="button" id="rotL" title="Turn left" aria-label="Turn left">⟲</button>
+      <button type="button" id="rotR" title="Turn right" aria-label="Turn right">⟳</button>
+      <button type="button" id="zoomOut" title="Zoom out" aria-label="Zoom out">−</button>
+      <button type="button" id="zoomIn" title="Zoom in" aria-label="Zoom in">+</button>
+      <button type="button" id="labels" class="on" title="Labels" aria-label="Show labels" aria-pressed="true">ⓘ</button>
+    </div>
+  </main>
+
+  <section class="panel">
+    <nav class="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="lesson" class="on">HOW TO PLAY</button>
+      <button type="button" role="tab" data-tab="rules">RULES</button>
+    </nav>
+    <div class="card" data-pane="lesson">
+      <p class="eyebrow pixel" id="stepNo">STEP 1 OF 12</p>
+      <h2 id="stepTitle">WELCOME</h2>
+      <p id="stepText"></p>
+      <div class="actions" id="actions"></div>
+      <div class="note" id="note"></div>
+      <div class="box"><h3>THE GLORY RACE</h3><div class="race" id="race"></div><p class="small">First to 10 glory wins.</p></div>
+      <div class="box"><h3>RAFIQ'S PURSE</h3><div class="purse" id="purse"></div></div>
+      <div class="box"><h3>DICE ODDS</h3><div class="odds" id="odds"></div><p class="oddsnote">How often each total comes up in 36 rolls. 6 and 8 are the money numbers.</p></div>
+    </div>
+    <div class="card" data-pane="rules" hidden id="rules"></div>
+  </section>
+
+  <footer class="tbar">
+    <div class="tstep"><span class="pixel" id="tLabel">STEP 1 OF 12 · WELCOME</span><div class="dots" id="dots"></div></div>
+    <button type="button" class="skip" id="skip">SKIP THIS STEP ›</button>
+    <a class="exit" href="../">✕ EXIT TO MENU</a>
+  </footer>
+</div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

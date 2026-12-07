@@ -1,0 +1,104 @@
+/* SHONAKTO: a wedding-night wall of inked portraits, Wired Ink on maroon.
+   Four portraits across on a phone, more on tablets and the TV.
+   Created by S.A.D.A.T. */
+
+main.sk { gap: 12px; }
+main.sk.wide { max-width: 1320px; }
+.sk-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.sk-top > div:first-child { flex: 1 1 auto; min-width: 0; }
+.sk-top h2 { font-size: clamp(24px, 5.4vw, 34px); }
+.sk-turn { margin: 4px 0 0; font-size: 20px; font-weight: 700; color: var(--amber); }
+.sk-badge { display: inline-block; margin: 0 0 6px; padding: 2px 12px; border-radius: 99px; font-weight: 800; font-size: 15px; }
+.sk-badge small { font-weight: 400; color: var(--dim); }
+.sk-badge.team-0 { background: rgba(232, 72, 120, .18); color: #ff9ac0; }
+.sk-badge.team-1 { background: rgba(255, 178, 46, .16); color: #ffcf6b; }
+
+/* The last question and its answer, big. */
+.sk-last { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 14px; align-items: center; padding: 12px 16px; border-radius: 16px; background: var(--panel); border-left: 5px solid var(--dim); }
+.sk-last small { grid-column: 1 / -1; color: var(--dim); font-size: 14px; }
+.sk-last b { font-size: 20px; }
+.sk-last .sk-answer { grid-row: 2 / 4; grid-column: 2; font: 400 clamp(34px, 7vw, 54px) / 1 var(--display); }
+.sk-last.yes { border-left-color: var(--green); }
+.sk-last.yes .sk-answer { color: var(--green); }
+.sk-last.no { border-left-color: #ff7a8a; }
+.sk-last.no .sk-answer { color: #ff7a8a; }
+
+/* Walls of guests. */
+.sk-walls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+@media (max-width: 860px) { .sk-walls { grid-template-columns: minmax(0, 1fr); } }
+.sk-wall { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.sk-wall-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.sk-wall-head small { color: var(--dim); }
+.sk-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 8px; border-radius: 16px; background: linear-gradient(160deg, #2e1822, #1a0c12); border: 1px solid var(--line); }
+@media (min-width: 560px) { .sk-player .sk-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .sk .sk-walls .sk-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.sk-grid { overflow: hidden; }
+.sk-guest { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 2px; padding: 3px; min-width: 0; border-radius: 10px; background: #f6ecd8; border: 0; color: #1d1722;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, .35); transition: transform .35s ease, opacity .35s ease, filter .35s ease; }
+.sk-guest .sk-art { line-height: 0; border-radius: 7px; overflow: hidden; }
+.sk-guest .sk-art svg { width: 100%; height: auto; display: block; }
+.sk-name { font-size: 13px; font-weight: 700; text-align: center; line-height: 1.2; overflow-wrap: anywhere; }
+.sk-guest.down { opacity: .32; filter: grayscale(1) brightness(.8); }
+.sk-stamp { position: absolute; inset: 0; display: grid; place-items: center; font: 400 26px var(--display); color: #c0262c; letter-spacing: .05em; transform: rotate(-14deg); }
+.sk-guest.secret { outline: 4px solid #ff4a5a; outline-offset: 2px; transform: none; opacity: 1; filter: none; box-shadow: 0 0 24px rgba(255, 74, 90, .6); }
+.sk-guest.pick { cursor: pointer; min-height: 0; font-size: inherit; }
+.sk-guest.pick:hover { box-shadow: 0 0 0 3px var(--accent); }
+
+/* Asking. */
+.sk-questions { grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); }
+.sk-questions .pick { min-height: 56px; font-size: 17px; font-weight: 700; }
+.sk-one { grid-template-columns: minmax(0, 1fr); }
+.sk-one .pick { min-height: 64px; background: var(--accent); color: var(--on-accent); }
+.sk-ask { display: flex; flex-direction: column; gap: 10px; }
+.sk-name-btn { border-color: #ff7a8a; color: #ffb0ba; }
+.sk-mine { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 4px 12px; align-items: center; text-align: left; }
+.sk-mine .sk-art { grid-row: 1 / 3; border-radius: 10px; overflow: hidden; line-height: 0; }
+.sk-mine .sk-art svg { width: 100%; height: auto; }
+.sk-mine b { font-size: 22px; }
+.sk-asked ul { margin: 6px 0 0; padding-left: 20px; color: var(--dim); }
+
+/* The reveal. */
+.sk-reveal { display: grid; justify-items: center; gap: 6px; padding: 18px; border-radius: 20px; text-align: center;
+  background: radial-gradient(80% 80% at 50% 20%, rgba(192, 38, 44, .35), var(--panel)); border: 1px solid #c0262c; }
+.sk-kicker { margin: 0; letter-spacing: .3em; color: #ff8a8a; font-weight: 800; }
+.sk-reveal .sk-art.big { width: min(220px, 50vw); line-height: 0; border-radius: 14px; overflow: hidden; box-shadow: 0 0 40px rgba(192, 38, 44, .6); }
+.sk-reveal .sk-art.big svg { width: 100%; height: auto; }
+.sk-reveal h2 { font-size: clamp(36px, 7vw, 60px); }
+.sk-scene { margin: 0; font-size: 19px; color: var(--amber); }
+.sk-motive { margin: 0; font-size: 18px; max-width: 520px; }
+.sk > .row { display: flex; gap: 10px; flex-wrap: wrap; }
+.sk > .row > button { flex: 1 1 200px; }
+
+.sk-log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 15px; }
+.sk-log li { padding: 6px 10px; border-radius: 10px; background: rgba(255, 255, 255, .03); }
+.sk-log li.right, .sk-log li.win { border-left: 3px solid var(--amber); }
+.sk-log li.wrong { border-left: 3px solid #ff7a8a; }
+
+/* How to play: jump links, the worked example, the four kinds of question. */
+.sk-rules { display: flex; flex-direction: column; gap: 16px; }
+.sk-jump { display: flex; flex-wrap: wrap; gap: 6px; position: sticky; top: 0; z-index: 2; padding: 8px 0; background: var(--bg); }
+.sk-jump a { padding: 8px 14px; min-height: 44px; display: inline-flex; align-items: center; border-radius: 99px; background: var(--panel); border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-weight: 700; font-size: 15px; }
+.sk-rule { display: flex; flex-direction: column; gap: 8px; scroll-margin-top: 70px; }
+.sk-rule h3 { color: var(--accent); }
+.sk-rule ol, .sk-rule ul { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; }
+.sk-example { padding: 12px; border-radius: 16px; background: var(--panel); border: 1px dashed var(--accent); }
+.sk-example p { margin: 0 0 8px; }
+.sk-mini { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@media (max-width: 480px) { .sk-mini { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.sk-types { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 10px; }
+.sk-type { padding: 12px 14px; border-radius: 14px; background: var(--panel); border-top: 3px solid var(--accent); }
+.sk-type ul { margin: 6px 0 0; padding-left: 18px; gap: 4px; }
+.sk-no li::marker { content: '✕  '; color: #ff7a8a; font-weight: 800; }
+
+/* Spoken play: the three steps, and guests you tap to cross out. */
+.sk-spoken { display: grid; gap: 6px; padding: 12px 14px; border-radius: 14px; background: var(--panel); border-left: 4px solid var(--accent); }
+.sk-spoken p { margin: 0; font-size: 17px; }
+.sk-guest.sk-cross { cursor: pointer; font: inherit; }
+.sk-guest.sk-cross:hover { box-shadow: 0 0 0 3px var(--accent); }
+/* Clearer faces: three across on a phone, portraits cropped close to the face. */
+.sk-player .sk-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (min-width: 560px) { .sk-player .sk-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 900px) { .sk-player .sk-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.sk-guest .sk-art { aspect-ratio: 1 / 1.05; }
+.sk-guest .sk-art svg { transform: scale(1.32); transform-origin: 50% 36%; }
+.sk-name { font-size: 15px; }

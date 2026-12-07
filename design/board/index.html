@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="S.A.D.A.T.">
+<title>Game Night · SONARGAON board</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../design.css">
+<style>
+  body { overflow: auto; }
+  .back { font: 600 14px var(--body); color: var(--ink); text-decoration: none; letter-spacing: .1em; }
+  .page { gap: 18px; }
+  h1 { font-size: clamp(36px, 6vw, 60px); letter-spacing: .1em; margin: 0; }
+  h1 .bn { font: 700 .55em var(--bangla); letter-spacing: 0; color: var(--teal); margin-left: .3em; }
+  .lead { margin: 0; max-width: 72ch; color: var(--ink-2); font-size: 17px; }
+  .scene { position: relative; height: min(78vh, 760px); min-height: 420px; border-radius: 20px; background: radial-gradient(circle at 50% 40%, #f6ecd2, #e6d5b2); border: 1.5px solid var(--rule); overflow: hidden; touch-action: none; }
+  .scene .howto { position: absolute; left: 12px; bottom: 12px; font: 600 13px var(--body); color: var(--ink-2); background: rgba(251, 245, 232, .9); padding: 6px 10px; border-radius: 8px; }
+  .keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 12px; }
+  .key { background: var(--card); border: 1.5px solid var(--rule); border-radius: 14px; padding: 14px 16px; }
+  .key h2 { font-size: 20px; letter-spacing: .1em; margin: 0 0 8px; }
+  .key ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; font-size: 16px; line-height: 1.45; }
+  .key .bn { font-family: var(--bangla); font-weight: 700; }
+  @media (max-width: 700px) { .scene { height: auto; min-height: 0; aspect-ratio: 1 / 1.05; } }
+  .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; border: 1px solid rgba(0, 0, 0, .25); }
+</style>
+</head>
+<body>
+<div class="page">
+  <a class="back" href="../games/#sonargaon">← THE EIGHT GAMES</a>
+  <header>
+    <h1>SONARGAON <span class="bn">সোনারগাঁও</span></h1>
+    <p class="lead">The new board in 3D: the island of fields in the middle, and the 40-square river road circling it, all floating on a round board of water. Every name and number is in Bangla, because Bangla comes first; English is a setting. Drag to turn it, pinch or scroll to zoom.</p>
+  </header>
+  <div class="scene" id="scene"><span class="howto">Drag to turn · scroll to zoom</span></div>
+  <div class="keys">
+    <div class="key"><h2>THE FIELDS</h2><ul>
+      <li><span class="bn">ধান</span> rice: flooded rows of paddy</li>
+      <li><span class="bn">গরু</span> cows: pasture and a grazing herd</li>
+      <li><span class="bn">কাঠ</span> timber: forest and a log pile</li>
+      <li><span class="bn">ইট</span> bricks: a brick field with its tall chimney</li>
+      <li><span class="bn">মণি</span> gems: a mine of glowing crystals</li>
+      <li><span class="bn">সুন্দরবন</span> the Sundarbans, where the tiger sleeps</li>
+    </ul></div>
+    <div class="key"><h2>THE RIVER RING</h2><ul>
+      <li>22 ghats in 8 rivers, cheapest to dearest: <span class="sw" style="background:#7a4a2a"></span>বুড়িগঙ্গা <span class="sw" style="background:#7ec8e3"></span>তুরাগ <span class="sw" style="background:#c2569b"></span>শীতলক্ষ্যা <span class="sw" style="background:#e8892b"></span>মেঘনা <span class="sw" style="background:#d63a3a"></span>পদ্মা <span class="sw" style="background:#e6c619"></span>যমুনা <span class="sw" style="background:#2e9d57"></span>কর্ণফুলী <span class="sw" style="background:#2a4fa0"></span>সুন্দরবন</li>
+      <li>4 railway stations and 2 mills (jute mill, ice factory), each with its symbol printed on the square</li>
+      <li>3 <span class="bn">কপাল</span> and 3 <span class="bn">জমিদারের চিঠি</span> card squares, 2 taxes</li>
+      <li>Coloured mats show who owns a ghat; godowns stack up, then a Bandar.</li>
+    </ul></div>
+    <div class="key"><h2>THE THANA, LIKE MONOPOLY</h2><ul>
+      <li><span class="bn">থানায় যাও</span> (top right), three doubles in a row, or a card: go straight to the <span class="bn">থানা</span>. Don’t pass Sadarghat, don’t collect ৳২০০.</li>
+      <li>Land on the Thana by a normal roll: just visiting.</li>
+      <li>To get out: pay ৳৫০ before rolling, use a Jamin card, or roll doubles. Three tries; after the third, pay ৳৫০ and sail.</li>
+      <li>Inside, you still collect rent and island goods, and you can trade and build.</li>
+    </ul></div>
+  </div>
+  <p class="sign">Created by <b>S.A.D.A.T.</b></p>
+</div>
+<script type="module">
+import { stage } from '../../platform/web/three/toy.js';
+import { buildSonargaon, CAMERA } from '../../platform/web/three/sonar3d.js';
+await Promise.all([document.fonts.load('700 40px "Hind Siliguri"', 'সদরঘাট ৳০১২৩'), document.fonts.load('64px "DotGothic16"')]).catch(() => {});
+// A tall phone screen needs a wider view so the whole board fits; pinch to zoom in.
+const el = document.getElementById('scene');
+const st = stage(el, { view: 21 * Math.max(1, 1.25 * el.clientHeight / el.clientWidth), target: [0, 0, 0] });
+st.camera.position.set(...CAMERA);
+const RED = 0xe8473c, BLUE = 0x2f7fd1, GOLD = 0xf2c230, WHITE = 0xf4f1e8;
+buildSonargaon(st, {
+  villages: [{ hex: 5, corner: 1, color: RED }, { hex: 11, corner: 3, color: RED, town: true }, { hex: 7, corner: 5, color: BLUE }, { hex: 16, corner: 0, color: BLUE }, { hex: 2, corner: 2, color: GOLD }, { hex: 14, corner: 4, color: WHITE }],
+  roads: [{ hex: 5, edge: 1, color: RED }, { hex: 11, edge: 2, color: RED }, { hex: 7, edge: 4, color: BLUE }, { hex: 2, edge: 1, color: GOLD }],
+  owners: { 1: RED, 3: RED, 6: BLUE, 8: BLUE, 9: BLUE, 18: GOLD, 21: WHITE, 37: RED, 39: RED, 5: GOLD },
+  godowns: { 1: 2, 3: 2, 6: 1, 8: 1, 9: 5 },
+  boats: [{ at: 0, color: RED }, { at: 7, color: BLUE }, { at: 16, color: GOLD }, { at: 24, color: WHITE }],
+});
+</script>
+</body>
+</html>

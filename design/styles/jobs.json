@@ -1,0 +1,114 @@
+[
+ {
+  "name": "ink-baul",
+  "prompt": "a Bengali Baul mystic folk singer, an old man with long grey hair tied in a top knot and a grey beard, saffron patchwork robe, holding a one-string ektara instrument made of a gourd and split bamboo, standing on a riverbank. clean ink line illustration with uniform black outlines and a flat muted watercolour wash, cream paper background, like an illustrated instruction manual or field guide, natural proportions, realistic small eyes, calm composition, no text, no border",
+  "w": 768,
+  "h": 1024,
+  "seed": 18
+ },
+ {
+  "name": "ink-petni",
+  "prompt": "a Bengali ghost woman (petni) with very long black hair hiding half her face, white sari with a thin red border, perched on the branch of a gnarled tamarind tree at night, eerie but not gory. clean ink line illustration with uniform black outlines and a flat muted watercolour wash, cream paper background, like an illustrated instruction manual or field guide, natural proportions, realistic small eyes, calm composition, no text, no border",
+  "w": 768,
+  "h": 1024,
+  "seed": 25
+ },
+ {
+  "name": "ink-suspect",
+  "prompt": "a middle-aged Bengali man at an Old Dhaka wedding, wearing a cream panjabi and a dark waistcoat, thick moustache, round glasses, nervous sideways glance, string lights behind him. clean ink line illustration with uniform black outlines and a flat muted watercolour wash, cream paper background, like an illustrated instruction manual or field guide, natural proportions, realistic small eyes, calm composition, no text, no border",
+  "w": 768,
+  "h": 1024,
+  "seed": 32
+ },
+ {
+  "name": "ink-tiger",
+  "prompt": "a Royal Bengal tiger stalking through mangrove roots in the Sundarbans, low and tense, water at its paws. clean ink line illustration with uniform black outlines and a flat muted watercolour wash, cream paper background, like an illustrated instruction manual or field guide, natural proportions, realistic small eyes, calm composition, no text, no border",
+  "w": 768,
+  "h": 768,
+  "seed": 39
+ },
+ {
+  "name": "pixel-baul",
+  "prompt": "a Bengali Baul mystic folk singer, an old man with long grey hair tied in a top knot and a grey beard, saffron patchwork robe, holding a one-string ektara instrument made of a gourd and split bamboo, standing on a riverbank. detailed 16-bit pixel art in the style of a classic SNES role-playing game, crisp pixels, limited colour palette, dark navy background, full figure, natural proportions, no text",
+  "w": 768,
+  "h": 1024,
+  "seed": 46
+ },
+ {
+  "name": "pixel-petni",
+  "prompt": "a Bengali ghost woman (petni) with very long black hair hiding half her face, white sari with a thin red border, perched on the branch of a gnarled tamarind tree at night, eerie but not gory. detailed 16-bit pixel art in the style of a classic SNES role-playing game, crisp pixels, limited colour palette, dark navy background, full figure, natural proportions, no text",
+  "w": 768,
+  "h": 1024,
+  "seed": 53
+ },
+ {
+  "name": "pixel-suspect",
+  "prompt": "a middle-aged Bengali man at an Old Dhaka wedding, wearing a cream panjabi and a dark waistcoat, thick moustache, round glasses, nervous sideways glance, string lights behind him. detailed 16-bit pixel art in the style of a classic SNES role-playing game, crisp pixels, limited colour palette, dark navy background, full figure, natural proportions, no text",
+  "w": 768,
+  "h": 1024,
+  "seed": 60
+ },
+ {
+  "name": "pixel-tiger",
+  "prompt": "a Royal Bengal tiger stalking through mangrove roots in the Sundarbans, low and tense, water at its paws. detailed 16-bit pixel art in the style of a classic SNES role-playing game, crisp pixels, limited colour palette, dark navy background, full figure, natural proportions, no text",
+  "w": 768,
+  "h": 768,
+  "seed": 67
+ },
+ {
+  "name": "folk-baul",
+  "prompt": "a Bengali Baul mystic folk singer, an old man with long grey hair tied in a top knot and a grey beard, saffron patchwork robe, holding a one-string ektara instrument made of a gourd and split bamboo, standing on a riverbank. Kalighat painting, 19th century Bengal folk art, bold sweeping black brush outlines, flat earthy colours of ochre, vermilion, indigo and soot black, plain off-white paper background, simple stylised shapes, no text",
+  "w": 768,
+  "h": 1024,
+  "seed": 74
+ },
+ {
+  "name": "folk-petni",
+  "prompt": "a Bengali ghost woman (petni) with very long black hair hiding half her face, white sari with a thin red border, perched on the branch of a gnarled tamarind tree at night, eerie but not gory. Kalighat painting, 19th century Bengal folk art, bold sweeping black brush outlines, flat earthy colours of ochre, vermilion, indigo and soot black, plain off-white paper background, simple stylised shapes, no text",
+  "w": 768,
+  "h": 1024,
+  "seed": 81
+ },
+ {
+  "name": "folk-suspect",
+  "prompt": "a middle-aged Bengali man at an Old Dhaka wedding, wearing a cream panjabi and a dark waistcoat, thick moustache, round glasses, nervous sideways glance, string lights behind him. Kalighat painting, 19th century Bengal folk art, bold sweeping black brush outlines, flat earthy colours of ochre, vermilion, indigo and soot black, plain off-white paper background, simple stylised shapes, no text",
+  "w": 768,
+  "h": 1024,
+  "seed": 88
+ },
+ {
+  "name": "folk-tiger",
+  "prompt": "a Royal Bengal tiger stalking through mangrove roots in the Sundarbans, low and tense, water at its paws. Kalighat painting, 19th century Bengal folk art, bold sweeping black brush outlines, flat earthy colours of ochre, vermilion, indigo and soot black, plain off-white paper background, simple stylised shapes, no text",
+  "w": 768,
+  "h": 768,
+  "seed": 95
+ },
+ {
+  "name": "noir-baul",
+  "prompt": "a Bengali Baul mystic folk singer, an old man with long grey hair tied in a top knot and a grey beard, saffron patchwork robe, holding a one-string ektara instrument made of a gourd and split bamboo, standing on a riverbank. gouache painting with visible brush strokes, muted moody palette, low warm lamplight and deep shadows, vintage storybook illustration, natural proportions, realistic face, no text, no border",
+  "w": 768,
+  "h": 1024,
+  "seed": 102
+ },
+ {
+  "name": "noir-petni",
+  "prompt": "a Bengali ghost woman (petni) with very long black hair hiding half her face, white sari with a thin red border, perched on the branch of a gnarled tamarind tree at night, eerie but not gory. gouache painting with visible brush strokes, muted moody palette, low warm lamplight and deep shadows, vintage storybook illustration, natural proportions, realistic face, no text, no border",
+  "w": 768,
+  "h": 1024,
+  "seed": 109
+ },
+ {
+  "name": "noir-suspect",
+  "prompt": "a middle-aged Bengali man at an Old Dhaka wedding, wearing a cream panjabi and a dark waistcoat, thick moustache, round glasses, nervous sideways glance, string lights behind him. gouache painting with visible brush strokes, muted moody palette, low warm lamplight and deep shadows, vintage storybook illustration, natural proportions, realistic face, no text, no border",
+  "w": 768,
+  "h": 1024,
+  "seed": 116
+ },
+ {
+  "name": "noir-tiger",
+  "prompt": "a Royal Bengal tiger stalking through mangrove roots in the Sundarbans, low and tense, water at its paws. gouache painting with visible brush strokes, muted moody palette, low warm lamplight and deep shadows, vintage storybook illustration, natural proportions, realistic face, no text, no border",
+  "w": 768,
+  "h": 768,
+  "seed": 123
+ }
+]

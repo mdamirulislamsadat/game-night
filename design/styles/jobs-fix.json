@@ -1,0 +1,42 @@
+[
+ {
+  "name": "noir-petni",
+  "prompt": "a frightening Bengali ghost (petni): a thin pale figure fully wrapped in a plain white sari with a thin red border that covers her shoulders and arms, very long tangled black hair hanging over her face so only one dim eye shows, standing perfectly still on a twisted tamarind branch at night, unsettling and eerie, not glamorous, not beautiful, modest, horror folklore. gouache painting with visible brush strokes, muted moody palette, cold moonlight and deep shadows, vintage storybook illustration, no text, no signature",
+  "w": 768,
+  "h": 1024,
+  "seed": 401,
+  "force": true
+ },
+ {
+  "name": "folk-petni",
+  "prompt": "a frightening Bengali ghost (petni): a thin pale figure fully wrapped in a plain white sari with a thin red border that covers her shoulders and arms, very long tangled black hair hanging over her face so only one dim eye shows, standing perfectly still on a twisted tamarind branch at night, unsettling and eerie, not glamorous, not beautiful, modest, horror folklore. Kalighat painting, 19th century Bengal folk art, bold sweeping black brush outlines, flat earthy colours, off-white paper background, no text, no signature",
+  "w": 768,
+  "h": 1024,
+  "seed": 402,
+  "force": true
+ },
+ {
+  "name": "pixel-petni",
+  "prompt": "a frightening Bengali ghost (petni): a thin pale figure fully wrapped in a plain white sari with a thin red border that covers her shoulders and arms, very long tangled black hair hanging over her face so only one dim eye shows, standing perfectly still on a twisted tamarind branch at night, unsettling and eerie, not glamorous, not beautiful, modest, horror folklore. detailed 16-bit pixel art in the style of a classic SNES role-playing game, small realistic eyes, limited colour palette, dark navy background, no text",
+  "w": 768,
+  "h": 1024,
+  "seed": 403,
+  "force": true
+ },
+ {
+  "name": "noir-suspect",
+  "prompt": "a middle-aged Bengali man at an Old Dhaka wedding, cream panjabi and dark waistcoat, thick grey moustache, round glasses, nervous sideways glance, wedding string lights behind him, no religious symbols, no forehead marks, no beads. gouache painting with visible brush strokes, muted moody palette, low warm lamplight and deep shadows, vintage storybook illustration, no text, no signature",
+  "w": 768,
+  "h": 1024,
+  "seed": 404,
+  "force": true
+ },
+ {
+  "name": "ink-baul",
+  "prompt": "an old Bengali Baul mystic with a grey beard and grey hair tied in a top knot, saffron patchwork robe, holding upright a one-string ektara: a small round gourd at the bottom with a single long split-bamboo stem rising from it and one string, no lute, no guitar. clean ink line illustration with uniform black outlines and a flat muted watercolour wash, cream paper background, like an illustrated field guide, natural proportions, no text, no signature",
+  "w": 768,
+  "h": 1024,
+  "seed": 405,
+  "force": true
+ }
+]

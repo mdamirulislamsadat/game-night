@@ -1,0 +1,40 @@
+/* Shared styles for motion/pixel.js (8-BIT TALES) and motion/wire.js (WIRED INK).
+   A stage that hosts effects needs position: relative. Created by S.A.D.A.T. */
+
+/* ---------- 8-bit ---------- */
+.px-part { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 20; }
+.px-float { position: absolute; z-index: 21; pointer-events: none; white-space: nowrap; font: 400 24px/1 'DotGothic16', 'Courier New', monospace; /* not Press Start: its 8 looks like an S */ text-shadow: 3px 3px 0 #0e1030; transform: translate(-50%, -50%); }
+.px-flash { position: absolute; inset: 0; z-index: 30; pointer-events: none; }
+.px-wipe { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 25; pointer-events: none; image-rendering: pixelated; }
+.px-die { box-sizing: border-box; width: 56px; height: 56px; padding: 8px; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); background: #f4e9c8; box-shadow: inset -5px -5px 0 #c9b98f, 0 0 0 4px #0e1030, 5px 5px 0 4px rgba(0, 0, 0, .35); image-rendering: pixelated; }
+.px-die i { width: 9px; height: 9px; place-self: center; }
+.px-die i.on { background: #0e1030; box-shadow: inset -2px -2px 0 #3b3f8f; }
+.px-heart { display: inline-block; width: 18px; height: 16px; margin-right: 4px; background: #ff5a6a; clip-path: polygon(0 25%, 12.5% 25%, 12.5% 12.5%, 37.5% 12.5%, 37.5% 25%, 62.5% 25%, 62.5% 12.5%, 87.5% 12.5%, 87.5% 25%, 100% 25%, 100% 62.5%, 87.5% 62.5%, 87.5% 75%, 75% 75%, 75% 87.5%, 62.5% 87.5%, 62.5% 100%, 37.5% 100%, 37.5% 87.5%, 25% 87.5%, 25% 75%, 12.5% 75%, 12.5% 62.5%, 0 62.5%); }
+.px-heart.gone { background: #2a2d63; }
+.px-glitch { animation: px-glitch .26s steps(1, end) infinite; }
+@keyframes px-glitch {
+  0% { transform: translate(-3px, 0); text-shadow: 4px 0 #ff2a6a, -4px 0 #2af0ff; clip-path: inset(0 0 55% 0); }
+  25% { transform: translate(4px, 1px); text-shadow: -4px 0 #ff2a6a, 4px 0 #2af0ff; clip-path: inset(35% 0 20% 0); }
+  50% { transform: translate(-2px, -1px); text-shadow: 3px 0 #ff2a6a, -3px 0 #2af0ff; clip-path: inset(60% 0 0 0); }
+  75% { transform: translate(2px, 0); text-shadow: -2px 0 #ff2a6a, 2px 0 #2af0ff; clip-path: inset(0 0 0 0); }
+}
+/* An old TV: scanlines and a faint flicker over a stage. */
+.px-crt { position: relative; }
+.px-crt::after { content: ''; position: absolute; inset: 0; z-index: 40; pointer-events: none; background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, .22) 0 1px, transparent 1px 3px), radial-gradient(120% 90% at 50% 50%, transparent 60%, rgba(0, 0, 0, .45)); animation: px-flicker 3.2s steps(1, end) infinite; }
+@keyframes px-flicker { 0%, 100% { opacity: 1; } 47% { opacity: .82; } 48% { opacity: 1; } 76% { opacity: .9; } }
+
+/* ---------- Wired Ink ---------- */
+.wi-live { fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 4px rgba(19, 134, 127, .55)); pointer-events: none; }
+.wi-pulse { fill: #f0a23a; stroke: #1d1722; stroke-width: 1.5; filter: drop-shadow(0 0 5px #f0a23a); pointer-events: none; }
+.wi-on { fill: #f0a23a !important; filter: drop-shadow(0 0 8px rgba(240, 162, 58, .9)); }
+.wi-odo { display: inline-block; height: 1.15em; line-height: 1.15em; overflow: hidden; vertical-align: bottom; }
+.wi-roll { display: flex; flex-direction: column; }
+.wi-roll b { display: block; height: 1.15em; font: inherit; }
+.wi-tag { position: absolute; z-index: 12; pointer-events: none; white-space: nowrap; font: 800 13px/1 Inter, system-ui, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 7px; border: 2px solid #1d1722; box-shadow: 2px 3px 0 rgba(29, 23, 34, .25); }
+.wi-tag.up { background: #d6efe9; color: #0f5f5a; }
+.wi-tag.down { background: #fde3df; color: #9a2a20; }
+
+@media (prefers-reduced-motion: reduce) {
+  .px-crt::after { animation: none; }
+  .px-glitch { animation: none; }
+}

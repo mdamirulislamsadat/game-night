@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="author" content="S.A.D.A.T.">
+<meta name="theme-color" content="#0c0b0e">
+<title>Game Night</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c0b0e'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23ff4848'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%230c0b0e'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="base.css">
+<style>
+  .launcher .logo { font-size: clamp(72px, 20vw, 150px); }
+  .game-list { display: grid; gap: 12px; }
+  .game-card {
+    display: flex; flex-direction: column; gap: 4px; padding: 20px; border-radius: 18px; text-decoration: none; color: var(--ink);
+    background: var(--panel); border: 1px solid var(--line); border-left: 6px solid var(--accent);
+  }
+  .game-card:hover, .game-card:focus-visible { border-color: var(--dim); }
+  .game-card.tone-bhootbari { border-left-color: #b18cff; background: linear-gradient(90deg, #1d1830, var(--panel) 60%); }
+  .game-card.tone-bhootbari .game-title { font-family: 'Cinzel', Georgia, serif; font-weight: 800; font-size: 38px; color: #cdb6ff; }
+  .game-card.tone-nashkota { border-left-color: #3ee6ff; background: linear-gradient(90deg, #0b2230, var(--panel) 60%); }
+  .game-card.tone-nashkota .game-title { color: #3ee6ff; }
+  .game-card.tone-bonraj { border-left-color: #c6f432; background: linear-gradient(90deg, #1e2a0e, var(--panel) 60%); }
+  .game-card.tone-bonraj .game-title { color: #c6f432; }
+  .game-card.tone-sonargaon { border-left-color: #f2b134; background: linear-gradient(90deg, #0f2a30, var(--panel) 60%); }
+  .game-card.tone-sonargaon .game-title { font-family: 'Bebas Neue', 'Hind Siliguri', sans-serif; font-size: 40px; letter-spacing: .04em; color: #ffd36b; }
+  .game-card.tone-noujuddho { border-left-color: #ff7a3c; background: linear-gradient(90deg, #0b2230, var(--panel) 60%); }
+  .game-card.tone-noujuddho .game-title { font-family: 'Bebas Neue', 'Hind Siliguri', sans-serif; font-size: 40px; letter-spacing: .04em; color: #7fd8ff; }
+  .game-card.tone-shonakto { border-left-color: #ffb22e; background: linear-gradient(90deg, #2a0f18, var(--panel) 60%); }
+  .game-card.tone-shonakto .game-title { font-family: 'Bebas Neue', 'Hind Siliguri', sans-serif; font-size: 40px; letter-spacing: .04em; color: #ffcf6b; }
+  .game-bn { font: 700 .55em 'Hind Siliguri', sans-serif; letter-spacing: 0; color: var(--dim); }
+  .game-card.tone-patalpuri { border-left-color: #e9b949; background: linear-gradient(90deg, #2b1a0b, var(--panel) 60%); }
+  .game-card.tone-patalpuri .game-title { color: #e9b949; }
+  @media (min-width: 760px) { .game-list { grid-template-columns: 1fr 1fr; } }
+  .game-title { font-family: var(--display); font-size: 52px; line-height: 1; color: var(--accent); letter-spacing: .04em; }
+  .game-tag { font-size: 17px; }
+  .game-players { color: var(--dim); font-size: 14px; }
+  .rooms { display: flex; flex-direction: column; gap: 10px; }
+  .join { border-color: var(--amber); }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script type="module" src="launcher.js"></script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+/* Playing cards for every Game Night card game, in the inked cel style.
+   Size a card by its width; everything inside scales with it (container units).
+   Created by S.A.D.A.T. */
+/* The card is the size container; the frame inside it is measured against it. */
+.gcard {
+  --c: #ff5a2a;
+  --ink: #1d1722;
+  container-type: inline-size;
+  width: 100%;
+  max-width: 100%;
+  color: var(--ink);
+  font-family: Inter, system-ui, sans-serif;
+  user-select: none;
+}
+.gcard-frame {
+  box-sizing: border-box;
+  aspect-ratio: 5 / 7.8;
+  border-radius: 5cqw;
+  padding: 2.6cqw;
+  background: var(--c);
+  border: 1.2cqw solid var(--ink);
+  box-shadow: 1.6cqw 2.2cqw 0 var(--ink);
+  position: relative;
+}
+.gcard-inner {
+  height: 100%;
+  border-radius: 3cqw;
+  background: #fbf3e2;
+  border: 0.9cqw solid var(--ink);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.gcard-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2cqw;
+  padding: 2.4cqw 3cqw 2.4cqw 4cqw;
+  background: var(--ink);
+  color: #fbf3e2;
+}
+.gcard-name {
+  font-family: 'Bebas Neue', Impact, sans-serif;
+  font-size: 10.5cqw;
+  letter-spacing: .04em;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gcard-corner {
+  flex: none;
+  min-width: 12cqw;
+  height: 12cqw;
+  padding: 0 2cqw;
+  border-radius: 3cqw;
+  display: grid;
+  place-items: center;
+  font-family: 'Bebas Neue', Impact, sans-serif;
+  font-size: 8cqw;
+  color: var(--ink);
+  background: var(--c);
+  border: 0.8cqw solid #fbf3e2;
+}
+.gcard-art {
+  border-bottom: 0.9cqw solid var(--ink);
+  aspect-ratio: 300 / 236;
+  overflow: hidden;
+  background: #222;
+}
+.gcard-art > svg, .gcard-art > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gcard-type {
+  text-align: center;
+  padding: 1.6cqw 4cqw;
+  font-size: 4.6cqw;
+  font-weight: 800;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  background: var(--c);
+  border-bottom: 0.9cqw solid var(--ink);
+}
+.gcard-stats { display: flex; justify-content: center; gap: 2.4cqw; margin: 2.6cqw 4cqw 0; }
+.gcard-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.2cqw;
+  padding: 0.8cqw 2.6cqw 0.8cqw 1.8cqw;
+  border-radius: 5cqw;
+  background: #fff;
+  border: 0.7cqw solid var(--ink);
+  box-shadow: 0.6cqw 0.8cqw 0 var(--ink);
+  font-family: 'Bebas Neue', Impact, sans-serif;
+  font-size: 7cqw;
+  line-height: 1;
+}
+.gcard-stat b { font-weight: 400; }
+.gcard .ico { width: 5.6cqw; height: 5.6cqw; fill: var(--c); stroke: var(--ink); stroke-width: 2.4; }
+.gcard-text {
+  flex: 1;
+  margin: 2.8cqw 4cqw 0;
+  font-size: 4.4cqw;
+  line-height: 1.27;
+  overflow: hidden;
+}
+.gcard-text b { font-weight: 800; }
+.gcard-text i { display: block; margin-top: 1.2cqw; font-size: 4cqw; color: #6b5e57; }
+.gcard-foot {
+  display: flex;
+  justify-content: space-between;
+  padding: 1.6cqw 4cqw 2.4cqw;
+  font-size: 3.4cqw;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: #8a7b70;
+}
+
+/* Kinds */
+.gcard--monster .gcard-inner { background: #e9efe2; }
+.gcard--monster .gcard-head { background: #2a1420; }
+.gcard--spell .gcard-inner { background: #efe6fb; }
+
+/* States a game can add */
+.gcard.is-back .gcard-frame { background: repeating-linear-gradient(45deg, var(--c) 0 3cqw, color-mix(in srgb, var(--c) 70%, #000) 3cqw 6cqw); }
+.gcard.is-back .gcard-inner > * { visibility: hidden; }
+.gcard.is-tapped { transform: rotate(8deg); filter: saturate(.6) brightness(.85); }
+.gcard.is-glowing .gcard-frame { box-shadow: 1.6cqw 2.2cqw 0 var(--ink), 0 0 0 1.4cqw #fff, 0 0 0 2.6cqw var(--c); }

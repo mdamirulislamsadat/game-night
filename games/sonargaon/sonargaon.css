@@ -1,0 +1,163 @@
+/* SONARGAON: Wired Ink on delta water. Bangla first, readable across a room.
+   Phone portrait: one column. Phone landscape and tablets: the board on the
+   left, everything else on the right. The TV: a big board with the market and
+   the merchants beside it. Created by S.A.D.A.T. */
+
+main.sg { max-width: 1240px; gap: 12px; }
+.sg h2 { font-size: clamp(24px, 5vw, 34px); }
+.sg h3 { font-size: 22px; letter-spacing: .06em; color: var(--accent); }
+.sg h4 { margin: 10px 0 4px; font-size: 15px; letter-spacing: .08em; color: var(--dim); text-transform: uppercase; }
+.sg .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.sg-dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px rgba(0, 0, 0, .5), 0 0 10px var(--c); flex: none; vertical-align: -1px; }
+.sg-row-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.sg-badge { padding: 2px 10px; border-radius: 99px; font-size: 13px; font-weight: 800; }
+.sg-badge.red { background: #6a1a1a; color: #ffd0c8; }
+.warn-text { color: #ff9a8a; }
+
+/* The board. */
+.sg-board { position: relative; width: 100%; aspect-ratio: 1 / 1; max-height: 62vh; margin: 0 auto; border-radius: 18px; overflow: hidden;
+  background: radial-gradient(70% 70% at 50% 45%, #18414b, #081419 75%); border: 1px solid var(--line); box-shadow: inset 0 0 40px rgba(0, 0, 0, .5); }
+.sg-canvas { position: absolute; inset: 0; touch-action: none; }
+.sg-canvas canvas { display: block; }
+.sg-fallback { position: absolute; inset: 0; display: none; place-items: center; padding: 20px; text-align: center; }
+.sg-board.no-3d .sg-fallback { display: grid; }
+.sg-caption { position: absolute; left: 10px; top: 10px; padding: 4px 10px; border-radius: 99px; background: rgba(7, 18, 23, .78); font-size: 14px; font-weight: 700; color: var(--amber); }
+.sg-hint { position: absolute; right: 10px; bottom: 8px; font-size: 12px; color: rgba(244, 236, 216, .55); pointer-events: none; }
+
+/* Season, dice, news, market. */
+.sg-season { display: inline-flex; flex-direction: column; padding: 4px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); line-height: 1.15; }
+.sg-season b { font-size: 18px; color: var(--amber); }
+.sg-season small { font-size: 12px; color: var(--dim); }
+.sg-season.s-borsha b { color: #7ec8e3; }
+.sg-season.s-sheet b { color: #dfe9ef; }
+.sg-season.s-hemonto b { color: #f2d06b; }
+.sg-season.s-boshonto b { color: #8fe39a; }
+.sg-dice { display: inline-flex; gap: 6px; align-items: center; font-weight: 800; }
+.sg-dice span { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: #fff6e6; color: #1d1722; font-size: 22px; box-shadow: 0 3px 0 #b9ac93; }
+.sg-dice b { font-size: 22px; color: var(--amber); }
+.sg-news { margin: 6px 0 0; padding: 8px 12px; border-left: 3px solid var(--accent); background: rgba(242, 177, 52, .08); border-radius: 0 10px 10px 0; font-size: 16px; }
+.sg-market { padding: 12px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); }
+.sg-market.closed .sg-prices { opacity: .45; }
+.sg-prices { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.sg-price { display: flex; flex-direction: column; align-items: center; padding: 8px 2px; border-radius: 12px; background: var(--panel-2); border-top: 3px solid var(--g); min-width: 0; }
+.sg-price .sg-good { font-size: 15px; color: var(--dim); }
+.sg-price b { font-size: 20px; }
+.sg-price small { font-size: 12px; color: var(--dim); }
+.trend { font-style: normal; font-size: 13px; color: var(--dim); }
+.trend.t1 { color: #6fe08a; }
+.trend.t-1 { color: #ff7a6a; }
+.g-dhan { --g: #93d35c; } .g-goru { --g: #e8d6b0; } .g-kath { --g: #3f8f4f; } .g-int { --g: #db7b4b; } .g-moni { --g: #b48cff; }
+
+/* Merchants and the log. */
+.sg-players ol, .sg-log ol, .sg-ranks { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.sg-players li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; gap: 10px; align-items: center; padding: 8px 12px; border-radius: 12px; background: var(--panel); border: 1px solid transparent; }
+.sg-players li.now { border-color: var(--accent); box-shadow: 0 0 18px var(--glow); }
+.sg-name { display: flex; flex-direction: column; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+.sg-name small { font-weight: 400; font-size: 12px; color: var(--amber); }
+.sg-stat { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1; }
+.sg-stat b { font-size: 18px; }
+.sg-stat small { font-size: 12px; color: var(--dim); }
+.sg-log li { padding: 6px 10px; border-radius: 10px; background: rgba(255, 255, 255, .03); font-size: 15px; }
+.sg-log li.k-tiger { border-left: 3px solid #ff6a4a; }
+.sg-log li.k-season, .sg-log li.k-news { border-left: 3px solid var(--accent); }
+.sg-log li.k-buy, .sg-log li.k-rent { border-left: 3px solid #7ec8e3; }
+.sg-log li.k-build { border-left: 3px solid #93d35c; }
+
+/* The table / TV. */
+.sg-host-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr); gap: 16px; align-items: start; }
+.sg-host .sg-board { max-height: 82vh; }
+.sg-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.sg-turn { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 14px; border-radius: 16px; background: var(--panel-2); border: 1px solid var(--accent); font-size: 18px; }
+.sg-final { padding: 16px; border-radius: 18px; background: linear-gradient(160deg, rgba(242, 177, 52, .16), var(--panel)); border: 1px solid var(--amber); text-align: center; }
+.sg-crown { margin: 0; letter-spacing: .12em; color: var(--amber); font-weight: 800; }
+.sg-winner { font-size: clamp(44px, 8vw, 86px); color: var(--c); text-shadow: 0 0 30px var(--c); overflow-wrap: anywhere; }
+.sg-ranks li { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 6px 10px; border-radius: 10px; background: rgba(0, 0, 0, .25); text-align: left; }
+.sg-host > .row { display: flex; gap: 10px; flex-wrap: wrap; }
+.sg-host > .row > button { flex: 1 1 200px; }
+@media (max-width: 860px) { .sg-host-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 520px) { .sg-players li { grid-template-columns: auto minmax(0, 1fr) auto auto; } .wide-only { display: none; } }
+/* Read-only in the phones' TABLE drawer. */
+.peek-body .sg-host { padding-top: 10px; }
+
+/* Your screen. */
+.sg-player { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; }
+.sg-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 8px 12px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); }
+.sg-me { display: flex; align-items: center; gap: 8px; font-size: 19px; margin-right: auto; min-width: 0; overflow-wrap: anywhere; }
+.sg-now { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.sg-now.mine h2 { color: var(--amber); }
+.sg-grid .pick { min-height: 64px; font-size: 18px; }
+.sg-grid .pick.sg-roll { grid-column: 1 / -1; min-height: 84px; font-size: 26px; background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.sg-grid .pick.sg-roll small { color: var(--on-accent); }
+.sg-grid .pick.sg-end { border-color: var(--accent); }
+.sg-goods { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.sg-good-chip { display: flex; flex-direction: column; align-items: center; padding: 8px 2px; border-radius: 12px; background: var(--panel); border-bottom: 3px solid var(--g); min-width: 0; }
+.sg-good-chip b { font-size: 24px; line-height: 1.1; }
+.sg-good-chip span { font-size: 14px; }
+.sg-good-chip small { font-size: 12px; color: var(--dim); }
+.sg-square { display: flex; flex-direction: column; gap: 4px; padding: 0 0 12px; border-radius: 14px; overflow: hidden; background: #fbf5e8; color: #1d1722; text-align: center; max-width: 320px; margin: 0 auto 10px; width: 100%; }
+.sg-square .band { padding: 6px; background: var(--band); color: #fff; font-weight: 800; text-shadow: 0 1px 2px rgba(0, 0, 0, .5); }
+.sg-square b { font-size: 26px; }
+.sg-square .price { font-size: 20px; font-weight: 800; }
+.sg-square small { font-size: 14px; padding: 0 12px; color: #4a3f4f; }
+.sg-offer, .sg-deal-view { display: flex; flex-direction: column; gap: 8px; }
+.sg-deal-view p { margin: 0; padding: 8px 12px; border-radius: 10px; background: var(--panel); }
+
+/* Tools on your turn. */
+.sg-tools { border-radius: 16px; background: var(--panel); border: 1px solid var(--line); overflow: hidden; }
+.sg-tabs { display: flex; overflow-x: auto; gap: 4px; padding: 6px; background: var(--panel-2); }
+.sg-tabs button { flex: 1 0 auto; min-height: 44px; padding: 6px 14px; border-radius: 10px; background: transparent; color: var(--dim); font-weight: 800; white-space: nowrap; }
+.sg-tabs button.on { background: var(--bg); color: var(--amber); box-shadow: inset 0 -3px 0 var(--accent); }
+.sg-tab-body { display: flex; flex-direction: column; gap: 8px; padding: 12px; }
+.sg-build { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: var(--panel-2); }
+.sg-build > div:first-child { display: flex; flex-direction: column; min-width: 0; }
+.sg-build small { font-size: 13px; color: var(--dim); }
+.sg-tool { min-height: 44px; min-width: 76px; padding: 6px 14px; border-radius: 12px; background: var(--bg); border: 1px solid var(--accent); color: var(--ink); font-weight: 800; }
+.sg-tool:disabled { border-color: var(--line); color: var(--dim); opacity: .6; }
+.sg-tool.go { background: var(--accent); color: var(--on-accent); width: 100%; min-height: 52px; }
+.sg .chip-btn.on { background: var(--accent-deep); border-color: var(--accent); color: var(--ink); }
+.sg-deal { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.sg-side-col { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.sg-line { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.sg-step { display: inline-flex; align-items: center; gap: 4px; }
+.sg-step button { width: 44px; height: 44px; padding: 0; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); font-size: 22px; }
+.sg-step b { min-width: 34px; text-align: center; }
+.sg-holdings { padding: 12px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); }
+.sg-own { padding: 4px 10px; border-radius: 8px; background: var(--panel-2); border-left: 5px solid var(--band, var(--line)); font-size: 15px; }
+.sg-own.mort { opacity: .55; text-decoration: line-through; }
+
+@media (max-width: 420px) {
+  .sg-deal { grid-template-columns: minmax(0, 1fr); }
+  .sg-price b { font-size: 17px; }
+}
+
+/* The view switch: the 3D table or straight down like a printed map. */
+.sg-view { position: absolute; right: 10px; top: 10px; min-height: 40px; padding: 6px 14px; border-radius: 99px; background: rgba(7, 18, 23, .82); border: 1px solid var(--line); color: var(--ink); font-weight: 700; font-size: 14px; }
+.sg-view:hover { border-color: var(--accent); }
+
+/* Board first: the board takes the screen; the island bar sits on the right,
+   the river bar along the bottom. On a phone held upright they stack. */
+main.sg-player { max-width: none; padding: 8px; gap: 8px; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "top" "help" "board" "island" "river"; }
+.sg-player > .sg-top { grid-area: top; }
+.sg-player > .sg-help { grid-area: help; }
+.sg-player > .sg-board { grid-area: board; aspect-ratio: 1 / 1; max-height: 64vh; width: 100%; }
+.sg-island, .sg-river { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.sg-player > .sg-island { grid-area: island; }
+.sg-player > .sg-river { grid-area: river; }
+.sg-bar-title { margin: 0; font-size: 18px; letter-spacing: .14em; color: var(--dim); }
+@media (min-width: 820px), (orientation: landscape) and (min-width: 700px) {
+  main.sg-player { height: 100dvh; overflow: hidden; grid-template-columns: minmax(0, 1fr) clamp(300px, 30vw, 420px); grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-areas: "top top" "help island" "board island" "river island"; }
+  .sg-player > .sg-board { aspect-ratio: auto; height: 100%; max-height: none; min-height: 240px; }
+  .sg-player > .sg-island { overflow-y: auto; padding-right: 4px; }
+  .sg-island > .sg-goods { position: sticky; bottom: 0; z-index: 2; background: var(--bg, #071216); padding-top: 6px; }
+  .sg-player > .sg-river { max-height: 36vh; overflow-y: auto; flex-direction: row; flex-wrap: wrap; align-items: flex-start; }
+  .sg-river > * { flex: 1 1 300px; min-width: 0; }
+  .sg-river > .sg-bar-title { flex-basis: 100%; }
+}
+.sg-help { padding: 12px 14px; border-radius: 14px; background: var(--panel); border: 1px solid var(--accent); }
+.sg-help ul { margin: 4px 0 8px; padding-left: 20px; display: grid; gap: 4px; }
+.sg-help h4 { margin: 6px 0 2px; }
+.sg-help-btn.on { background: var(--accent-deep); border-color: var(--accent); color: var(--ink); }
+/* The TV and table: a bigger board. */
+.sg-host-grid { grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); }
+.sg-host .sg-board { max-height: calc(100dvh - 120px); }

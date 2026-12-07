@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="S.A.D.A.T.">
+<title>Beastbound · The table</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../design.css">
+<link rel="stylesheet" href="table.css">
+</head>
+<body>
+<div class="bb">
+  <header class="bb-top">
+    <a class="back" href="../">← MENU</a>
+    <div class="brand"><h1>BONRAJ</h1><p>SIX SEASONS · ONE PACK</p></div>
+    <span class="spacer"></span>
+    <div class="ap" aria-label="Actions left"><span class="pixel">ACTIONS</span><i></i><i></i><i></i></div>
+    <div class="led">TITANS<b id="titans">0/3</b></div>
+  </header>
+
+  <section class="rivals" id="rivals"></section>
+
+  <section class="wilds">
+    <div class="pile"><span class="lbl">DRAW PILE</span><div class="stack" id="deck"></div><button type="button" class="mini" id="draw">DRAW · 1 ACTION</button></div>
+    <div class="titans"><span class="lbl">THE WILDS · TITANS TO HUNT</span><div class="row" id="wilds"></div></div>
+    <div class="pile"><span class="lbl">DISCARD</span><div class="stack discard" id="discard"></div></div>
+  </section>
+
+  <section class="mat" id="mat" aria-label="Your play mat">
+    <div class="mat-head"><span class="pixel">RAFIQ'S MAT</span><span class="hint" id="hint">Pick a card from your hand</span><span class="dimhint">Hover a card, or press and hold it, to read it big</span></div>
+    <div class="mat-grid">
+      <div class="slot leader" data-slot="leader"><span class="slbl">LEADER</span></div>
+      <div class="pack" id="pack"></div>
+      <div class="slain"><span class="slbl">SLAIN TITANS</span><div class="slain-row"><div class="slot small"></div><div class="slot small"></div><div class="slot small"></div></div></div>
+    </div>
+  </section>
+
+  <section class="hand" id="hand" aria-label="Your hand"></section>
+
+  <aside class="side">
+    <div class="card how">
+      <p class="eyebrow pixel">YOUR TURN · 3 ACTIONS</p>
+      <h2>HOW A TURN WORKS</h2>
+      <ol>
+        <li><b>Play a beast</b> from your hand into an empty pack slot.</li>
+        <li><b>Equip an item</b> under one of your beasts, or slip a <b class="cursed">cursed item</b> under a rival's.</li>
+        <li><b>Roll a beast's bond</b>: 2 dice, hit its number and its power fires.</li>
+        <li><b>Hunt a Titan</b> (2 actions) once your pack meets its demand.</li>
+        <li><b>Draw</b> a card.</li>
+      </ol>
+      <p class="win"><b>Win:</b> tame 3 Titans, or fill your pack with all six seasons.</p>
+    </div>
+    <div class="card"><h3>WHAT HAPPENED</h3><div class="log" id="log"></div></div>
+    <div class="dice" id="dice" hidden></div>
+  </aside>
+  <div class="zoom" id="zoom" hidden aria-hidden="true"></div>
+  <p class="credit-line">Created by <b>S.A.D.A.T.</b> · card art is 3D toy figures for now; the finished game gets Bengal Folk paintings like the Style Lab</p>
+</div>
+<script type="module" src="table.js"></script>
+</body>
+</html>

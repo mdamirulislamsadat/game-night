@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="S.A.D.A.T.">
+<title>Game Night · Style lab</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../design.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="page">
+  <a class="back" href="../">← ALL PREVIEWS</a>
+  <header>
+    <h1>STYLE LAB</h1>
+    <p>Three looks, one for each kind of game, painted on the same four subjects so you can compare. The cards are rebuilt so they read in two seconds: what it is, its name, the number to roll, and one line saying what happens.</p>
+  </header>
+
+  <section class="anatomy">
+    <div class="anat-card" id="anat"></div>
+    <div class="anat-text">
+      <h2>HOW TO READ A CARD</h2>
+      <ol class="legend">
+        <li><b>TYPE</b> <span>What kind of card it is: hero, beast, ghost, guest.</span></li>
+        <li><b>NAME</b> <span>Big enough to read from across the table.</span></li>
+        <li><b>ROLL</b> <span>Roll two dice. Meet or beat this number.</span></li>
+        <li><b>POWER</b> <span>One keyword, then one line saying exactly what happens.</span></li>
+        <li><b>SET</b> <span>Which game the card belongs to, and its number.</span></li>
+      </ol>
+      <h3>HOW THE WORDS ARE WRITTEN</h3>
+      <ul class="rules">
+        <li>The number comes first. It is the biggest thing after the name.</li>
+        <li>One keyword in capitals, then one line of twelve words or fewer, starting with a verb.</li>
+        <li>Digits, not words: +2, 3 beasts, 9+.</li>
+        <li>A word means the same thing in every game. <b>DESTROY</b> removes for good, <b>STEAL</b> moves it to you, <b>BANISH</b> sends it under the deck.</li>
+        <li>The power comes from the legend. The Petni drags people away, the Baul's song lifts everyone, the tiger pounces.</li>
+        <li>Dark text on a light panel, or white on solid dark. Never grey on cream.</li>
+        <li>No credit line on the face. Your mark goes on the card back, where publishers put theirs.</li>
+      </ul>
+      <p class="refs">Ideas borrowed from <b>Here to Slay</b>, which keeps the roll number in its own box beside one short line, and from <b>Gohin</b>, the Bangladeshi folklore card game by Playground Inc, where each card's power is its story: Behula brings a card back from the discard pile, just as she brought Lakhindar back from death.</p>
+    </div>
+  </section>
+
+  <div id="styles"></div>
+
+  <section class="folknote">
+    <h2>WHAT WORKED IN BENGAL FOLK, AND WHAT DIDN'T</h2>
+    <div class="cmp">
+      <figure><img src="art/folk-tiger.png" alt="Folk tiger"><figcaption class="ok">WORKED</figcaption></figure>
+      <figure><img src="art/folk-baul.png" alt="Old folk Baul"><figcaption class="no">BEFORE</figcaption></figure>
+      <figure><img src="art/folk-baul-flat.png" alt="New folk Baul" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'pending',textContent:'PAINTING…'}))"><figcaption class="ok">AFTER</figcaption></figure>
+    </div>
+    <ul class="rules">
+      <li><b>The tiger and Petni work</b> because every part of them is a flat patch of colour with a bold black brush mark around it. Nothing is lit like a photo, and the Petni's face hides behind her hair.</li>
+      <li><b>The Baul and the guest failed</b> on their faces. The painter falls back to realism whenever a human face is big in the frame: wrinkles, skin shading, shiny glasses, photographic hands. Folk costume around a realistic face is exactly what reads as AI.</li>
+      <li><b>The fix:</b> faces drawn with a few brush lines on flat skin colour, the Baul singing with his eyes closed, the family kept small in the frame. Then a flattening pass cuts each painting to twelve solid colours, so no soft shading survives.</li>
+    </ul>
+  </section>
+
+  <p class="sign">Created by <b>S.A.D.A.T.</b></p>
+</div>
+<script type="module">
+const S = [
+  { id: 'ink', name: 'WIRED INK', for: 'SONARGAON · NOUJUDDHO · SHONAKTO', why: 'Clean ink lines and a flat watercolour wash on cream paper, with technical callouts. Calm and readable from across the room, and it matches the 3D toy boards. Moves play out like a live circuit: current flows, switches flip, needles swing.', turn: "RAFIQ'S TURN · ROLL THE DICE" },
+  { id: 'pixel', name: '8-BIT TALES', for: 'PATALPURI · MAJHNODI', why: 'Detailed pixel art on deep navy, with role-playing text boxes, hearts for health and chiptune sounds. Moves land with pixel bursts, screen shake and flashes.', turn: 'RAFIQ’S TURN ▶ ROLL' },
+  { id: 'folk', name: 'BENGAL FOLK', for: 'BONRAJ · NISHI', why: 'Kalighat pat painting: flat colour, bold brush outlines, alpona borders and Bangla titles. Tigers, snakes and ghosts are what Bengal’s painted scrolls were made for.', turn: 'রফিকের পালা · দান ফেলো' },
+];
+const ICON = {
+  note: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+  ghost: '<path d="M5 21V10a7 7 0 0 1 14 0v11l-2.4-2-2.3 2-2.3-2-2.3 2-2.3-2z"/><circle cx="9.5" cy="10" r="1"/><circle cx="14.5" cy="10" r="1"/>',
+  people: '<circle cx="9" cy="7" r="3.5"/><path d="M2.5 21v-1.5a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5V21"/><circle cx="17.5" cy="8.5" r="2.5"/><path d="M17.5 14.5a4 4 0 0 1 4 4V21"/>',
+  paw: '<ellipse cx="12" cy="16" rx="4.6" ry="3.9"/><circle cx="5.8" cy="10.6" r="1.9"/><circle cx="9.5" cy="6.4" r="1.9"/><circle cx="14.5" cy="6.4" r="1.9"/><circle cx="18.2" cy="10.6" r="1.9"/>',
+};
+const ic = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+const C = {
+  baul: { kind: 'hero', bn: 'বাউল', en: 'The Baul', cls: 'MYSTIC', icon: 'note', hp: 3, set: 'BONRAJ', no: '01/60', roll: '7+', kw: 'RIVER SONG', text: 'All your allies get +2 on their next roll.' },
+  petni: { kind: 'monster', bn: 'পেত্নী', en: 'The Petni', cls: 'GHOST', icon: 'ghost', hp: 4, set: 'NISHI', no: '13/30', need: 'NEEDS 2 HEROES', win: ['9+', 'Banish her. Keep her card.'], lose: ['5−', 'She drags one hero away.'] },
+  family: { kind: 'suspect', bn: 'চৌধুরী পরিবার', en: 'The Chowdhurys', cls: 'GUESTS', icon: 'people', set: 'SHONAKTO', no: '07/24', traits: ['A CHILD', 'RED SAREE', 'WHITE PANJABI'], clue: 'Came late. Left before the biryani.' },
+  tiger: { kind: 'beast', bn: 'বাঘ', en: 'Bengal Tiger', cls: 'BEAST', icon: 'paw', hp: 5, set: 'BONRAJ', no: '22/60', roll: '8+', kw: 'POUNCE', text: 'Destroy one beast in a rival’s pack.' },
+};
+const IMG = { 'folk-baul': 'folk-baul-flat', 'folk-family': 'folk-family-c-flat', 'ink-family': 'ink-family-c' };
+// Where to crop each painting so the card shows what its traits promise.
+const POS = { 'pixel-family': '50% 78%' };
+const img = (s, k) => `<img src="art/${IMG[`${s}-${k}`] ?? `${s}-${k}`}.png" alt="${C[k].en}"${POS[`${s}-${k}`] ? ` style="object-position:${POS[`${s}-${k}`]}"` : ''} onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'pending',textContent:'PAINTING…'}))">`;
+const hearts = n => `<span class="hp" aria-label="${n} health">${Array.from({ length: n }, () => '<i></i>').join('')}</span>`;
+const mk = (on, n) => on ? `<i class="mk m${n}">${n}</i>` : '';
+const roll = (n, label, cls = '', m = '') => `<span class="roll ${cls}">${m}<b>${n}</b><i>${label}</i></span>`;
+
+function pow(c, a) {
+  if (c.kind === 'monster') return `<div class="need">${ic('people')}${c.need}</div>
+    <div class="eff win">${roll(c.win[0], 'WIN', 'g')}<p>${c.win[1]}</p></div>
+    <div class="eff lose">${roll(c.lose[0], 'LOSE', 'r')}<p>${c.lose[1]}</p></div>`;
+  if (c.kind === 'suspect') return `<div class="traits">${c.traits.map(t => `<span>${t}</span>`).join('')}</div><p class="clue">${c.clue}</p>`;
+  return `<div class="eff">${roll(c.roll, 'ROLL', '', mk(a, 3))}<p>${mk(a, 4)}<b class="kw">${c.kw}</b>${c.text}</p></div>`;
+}
+function card(s, k, a = false) {
+  const c = C[k];
+  return `<div class="scard k-${s} m-${c.kind}${a ? ' anat' : ''}"><div class="f">
+    <div class="hd"><span class="cls">${mk(a, 1)}${ic(c.icon)}${c.cls}</span>${c.hp ? hearts(c.hp) : ''}</div>
+    <div class="nm">${mk(a, 2)}<span class="bn">${c.bn}</span><b>${c.en}</b></div>
+    <div class="art">${img(s, k)}</div>
+    <div class="pow">${pow(c, a)}</div>
+    <div class="ft">${mk(a, 5)}<span>${c.set}</span><span>${c.no}</span></div>
+  </div></div>`;
+}
+const LOGO = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 L42 13.5 V34.5 L24 45 L6 34.5 V13.5 Z" fill="currentColor" stroke="#1d1722" stroke-width="3" stroke-linejoin="round"/><path d="M16 30 L24 16 L32 30 Z" fill="#d9483b" stroke="#1d1722" stroke-width="2.5" stroke-linejoin="round"/></svg>';
+const back = s => `<div class="scard k-${s} back"><div class="f"><div class="bk">${LOGO}<b>GAME NIGHT</b><span>Created by <em>S.A.D.A.T.</em></span></div></div></div>`;
+
+document.getElementById('anat').innerHTML = card('ink', 'tiger', true);
+document.getElementById('styles').innerHTML = S.map(s => `<section class="style s-${s.id}">
+  <div class="head"><div><h2>${s.name}</h2><p class="why">${s.why}</p></div><span class="for">FOR ${s.for}</span></div>
+  <div class="row">${Object.keys(C).map(k => card(s.id, k)).join('')}<figure class="backfig">${back(s.id)}<figcaption>CARD BACK · YOUR MARK</figcaption></figure></div>
+  <div class="snip"><span class="turn">${s.turn}</span><span class="say">The turn banner in this style.</span></div>
+</section>`).join('');
+</script>
+</body>
+</html>

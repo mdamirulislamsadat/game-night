@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="S.A.D.A.T.">
+<title>Game Night · Characters</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../design.css">
+<link rel="stylesheet" href="../../platform/web/art/cards.css">
+<style>
+  body { overflow: auto; }
+  .page { max-width: 1180px; margin: 0 auto; padding: 28px max(16px, env(safe-area-inset-right, 0px)) 64px max(16px, env(safe-area-inset-left, 0px)); display: grid; gap: 28px; }
+  .back { font: 600 14px var(--body); color: var(--ink); text-decoration: none; letter-spacing: .1em; }
+  h1 { font-size: clamp(40px, 6vw, 64px); letter-spacing: .14em; }
+  .lead { margin: 6px 0 0; color: var(--ink-2); max-width: 72ch; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 28px; }
+  .cards figure { margin: 0; display: grid; gap: 10px; }
+  .cards figcaption, .wall figcaption { font: 700 13px var(--pixel); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); text-align: center; }
+  .wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; }
+  .suspect { margin: 0; border: 3px solid var(--ink); border-radius: 10px; overflow: hidden; background: var(--card); box-shadow: 3px 4px 0 rgba(29, 23, 34, .25); }
+  .suspect svg { width: 100%; height: auto; display: block; }
+  .suspect figcaption { padding: 4px 0 6px; color: var(--ink); }
+  h2 { font-size: 32px; }
+  .sign { font-size: 12px; letter-spacing: .3em; text-transform: uppercase; color: var(--ink-2); }
+  .sign b { font: 400 22px var(--display); letter-spacing: .14em; color: var(--red); }
+</style>
+</head>
+<body>
+<div class="page">
+  <a class="back" href="../">← ALL PREVIEWS</a>
+  <header><h1>CHARACTERS</h1><p class="lead">SHONAKTO's faces: clean ink, natural eyes, every trait drawn exactly so the yes/no questions always match.</p></header>
+  <p class="lead">Hero and monster cards now live in the <a href="../styles/">Style Lab</a>, painted in four different looks.</p>
+  <h2>SHONAKTO · THE SUSPECT WALL</h2>
+  <div class="wall" id="wall"></div>
+  <p class="sign">Created by <b>S.A.D.A.T.</b></p>
+</div>
+<script type="module">
+import { portrait, cast } from '../../platform/web/art/portrait.js';
+document.getElementById('wall').innerHTML = cast(18, 7).map((t, i) => `<figure class="suspect">${portrait(t, { lineup: true, label: t.name })}<figcaption>${String(i + 1).padStart(2, '0')} · ${t.name}</figcaption></figure>`).join('');
+</script>
+</body>
+</html>

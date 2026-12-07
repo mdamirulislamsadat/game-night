@@ -1,0 +1,99 @@
+/* NOUJUDDHO: two night seas, Wired Ink. Squares are at least 44px on a phone;
+   on the TV the two seas sit side by side. Created by S.A.D.A.T. */
+
+main.nj { gap: 12px; }
+main.nj.wide { max-width: 1240px; }
+.nj-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+.nj-top h2 { font-size: clamp(24px, 5.4vw, 34px); }
+.nj-turn { margin: 4px 0 0; font-size: 20px; font-weight: 700; color: var(--amber); }
+.nj-badge { display: inline-block; margin: 0 0 6px; padding: 2px 12px; border-radius: 99px; font-weight: 800; font-size: 15px; }
+.nj-badge.team-0, .nj-fleet.team-0 b { color: #ff8a7a; }
+.nj-badge.team-1, .nj-fleet.team-1 b { color: #7fc8ff; }
+.nj-badge.team-0 { background: rgba(232, 72, 59, .16); }
+.nj-badge.team-1 { background: rgba(58, 123, 213, .2); }
+.nj-weather { margin: 0; padding: 10px 14px; border-radius: 14px; background: rgba(154, 98, 232, .12); border-left: 4px solid #b48cff; font-size: 16px; }
+.nj-weather.landed { background: rgba(154, 98, 232, .25); }
+.nj-last { margin: 0; padding: 10px 14px; border-radius: 14px; font-size: 18px; font-weight: 700; background: var(--panel); }
+.nj-last.hit { border-left: 4px solid #ff5a3a; }
+.nj-last.miss { border-left: 4px solid #7fd8ff; }
+.nj-secret { margin: 0; color: var(--amber); font-weight: 700; text-align: center; }
+
+/* The seas. */
+.nj-seas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+@media (max-width: 760px) { .nj-seas { grid-template-columns: minmax(0, 1fr); } }
+.nj-side { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.nj-fleet { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; padding: 8px 12px; border-radius: 12px; background: var(--panel); }
+.nj-ships { display: flex; gap: 6px; margin-left: auto; letter-spacing: -2px; color: var(--ink); }
+.nj-ships i { font-style: normal; }
+.nj-ships i.gone { color: #ff5a3a; text-decoration: line-through; opacity: .6; }
+.nj-sea { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.nj-sea-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.nj-sea-head small { color: var(--dim); }
+.nj-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; padding: 6px; border-radius: 16px; width: 100%; max-width: 560px;
+  background: linear-gradient(160deg, #0e3550, #08243a); border: 1px solid var(--line); box-shadow: inset 0 0 30px rgba(0, 0, 0, .45); }
+.nj .cell { position: relative; aspect-ratio: 1 / 1; min-height: 0; min-width: 0; padding: 0; border: 0; border-radius: 6px;
+  background: radial-gradient(circle at 30% 30%, #1d5f86, #144a6b); display: grid; place-items: center; font-size: 0; }
+.nj .cell .rl, .nj .cell .cl { position: absolute; font: 700 11px var(--body); color: rgba(220, 240, 255, .55); font-style: normal; }
+.nj .cell .rl { left: 3px; top: 50%; transform: translateY(-50%); }
+.nj .cell .cl { top: 1px; left: 50%; transform: translateX(-50%); }
+.nj .cell .rl + .cl { top: 1px; left: auto; right: 3px; transform: none; }
+.nj .cell.storm { background-image: repeating-linear-gradient(135deg, rgba(180, 140, 255, .22) 0 6px, transparent 6px 12px), radial-gradient(circle at 30% 30%, #1d5f86, #144a6b); }
+.nj .cell.land { background: radial-gradient(circle, #5a3aa0, #2a1a5a); }
+.nj .cell.isle { background: radial-gradient(circle at 40% 40%, #e6d29a, #b8943e 60%, #6a8a3a); box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .25); }
+.nj .cell.own { background: linear-gradient(#cfd6dd, #8a96a3); box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .25); }
+.nj .cell.own.sel { background: linear-gradient(#ffe39a, #f2b134); }
+.nj .cell.spot::after { content: ''; position: absolute; inset: 4px; border: 2px dashed #ffe36b; border-radius: 4px; }
+.nj .cell.miss::after { content: ''; width: 34%; height: 34%; border-radius: 50%; background: #dff4ff; box-shadow: 0 0 0 4px rgba(223, 244, 255, .25); }
+.nj .cell.hit { background: radial-gradient(circle, #ffd36b 0 18%, #ff6a2a 40%, #7a1a0a 80%); animation: burn 1.2s ease-in-out infinite alternate; }
+.nj .cell.sunk { background: linear-gradient(#3a2a2a, #1a1212); box-shadow: inset 0 0 0 2px #ff5a3a; }
+.nj .cell.last { outline: 3px solid var(--amber); outline-offset: -1px; }
+.nj .cell.pick { cursor: crosshair; }
+.nj .cell.pick:hover, .nj .cell.pick:focus-visible { background: radial-gradient(circle, #2a7ab0, #1a5a80); box-shadow: inset 0 0 0 2px var(--accent); }
+.nj .cell.pick:active { background: var(--accent); }
+.nj .cell.slot { cursor: pointer; }
+@keyframes burn { to { filter: brightness(1.25); } }
+
+/* Hiding the fleet. */
+.nj-quick { grid-template-columns: minmax(0, 1fr); }
+.nj-quick .pick { min-height: 56px; }
+.nj-shipbar { display: flex; flex-wrap: wrap; gap: 6px; }
+.nj-shipbar .chip-btn.on { background: var(--accent-deep); border-color: var(--accent); color: var(--ink); }
+.nj-shipbar .chip-btn.placed { color: var(--green); }
+.nj-player .row { display: flex; gap: 10px; }
+.nj-player .row > button { flex: 1 1 0; }
+.nj > .row { display: flex; gap: 10px; flex-wrap: wrap; }
+.nj > .row > button { flex: 1 1 200px; }
+
+.nj-log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 15px; }
+.nj-log li { padding: 6px 10px; border-radius: 10px; background: rgba(255, 255, 255, .03); }
+.nj-log li.hit, .nj-log li.sunk { border-left: 3px solid #ff5a3a; }
+.nj-log li.cyclone { border-left: 3px solid #b48cff; }
+.nj-log li.win { border-left: 3px solid var(--amber); }
+
+/* Phones on their side: the two seas side by side, squares sized to the height. */
+@media (max-height: 540px) and (orientation: landscape) {
+  .nj-player .nj-grid, .nj .nj-seas .nj-grid { max-width: min(560px, calc(100dvh - 40px)); }
+}
+
+/* The heading keeps the language button beside it. */
+.nj-top { flex-wrap: nowrap; }
+.nj-top > div:first-child { flex: 1 1 auto; min-width: 0; }
+/* Phones on their side and tablets across: enemy sea and your fleet side by side. */
+@media (orientation: landscape) and (min-width: 700px) {
+  main.nj-player { max-width: 1100px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: start; column-gap: 16px; }
+  main.nj-player > :not(.nj-sea) { grid-column: 1 / -1; }
+  main.nj-player > .nj-sea .nj-grid { max-width: min(520px, calc(100dvh - 60px)); }
+}
+
+/* Ships drawn as ships: a rounded stern, deck squares with a hatch, a pointed bow.
+   Across ships point right, down ships point down. Wrecks keep the shape in red-black. */
+.nj .cell.ship.own { background: linear-gradient(#d9dfe6, #9aa6b3); }
+.nj .cell.ship.deck::before { content: ''; position: absolute; inset: 34%; border-radius: 3px; background: rgba(29, 23, 34, .35); }
+.nj .cell.ship.across.bow { clip-path: polygon(0 8%, 62% 8%, 100% 50%, 62% 92%, 0 92%); border-radius: 0; }
+.nj .cell.ship.across.stern { border-radius: 45% 6px 6px 45% / 50% 6px 6px 50%; }
+.nj .cell.ship.down.bow { clip-path: polygon(8% 0, 92% 0, 92% 62%, 50% 100%, 8% 62%); border-radius: 0; }
+.nj .cell.ship.down.stern { border-radius: 50% 50% 6px 6px / 45% 45% 6px 6px; }
+.nj .cell.ship.across.deck, .nj .cell.ship.across.bow, .nj .cell.ship.across.stern { margin: 0 -2px; }
+.nj .cell.ship.down.deck, .nj .cell.ship.down.bow, .nj .cell.ship.down.stern { margin: -2px 0; }
+.nj .cell.ship.sunk { background: linear-gradient(#5a2a24, #1a1212); box-shadow: none; }
+.nj .cell.ship.own.hit { background: radial-gradient(circle, #ffd36b 0 18%, #ff6a2a 45%, #8a96a3 85%); }

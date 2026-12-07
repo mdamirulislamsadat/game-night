@@ -1,0 +1,142 @@
+{
+ "sonargaon-intro": {
+  "bn": "সোনার নদী, সোনার ধান — নদী গড়ে রাজার মান, আবার নদী-ই কাড়ে প্রাণ। পাল তোলো সওদাগর, হাওয়া বুঝে চলো — বাংলার সেরা ধনী হবে কে, বলো?",
+  "en": "Gold on the water, gold in the grain... the river makes kings, and drowns them again. Merchants of Sonargaon, raise your sails: who'll rule Bengal when the weather fails?"
+ },
+ "turn": {
+  "bn": "তোমার পালা, দান ফেলো — ভাগ্য আজ কার? দেখি কপাল খোলে, নাকি ঘনায় আঁধার!",
+  "en": "Your turn, my friend: the dice are warm. Throw them gently... or throw a storm."
+ },
+ "tiger": {
+  "bn": "সাত পড়েছে! নড়ে উঠল সুন্দরবন... বাঘ খুঁজছে কার ভরা গোলা, কার জমানো ধন। গরিবের ঘরে সে যায় না কখনো — আজ সে যাবে তার কাছে, যার গোলা ভরা এখনো।",
+  "en": "Seven! Something stirs in the mangrove gloom... the tiger has smelled the richest room. He never hunts the poor or the weak — tonight he wants the one at the peak."
+ },
+ "cyclone": {
+  "bn": "আকাশ সবুজ, গাংচিল নিচু ওড়ে — দশ নম্বর সংকেত বাজে ঘরে ঘরে। কে বেঁধেছে বাঁধ, কে হেসে উড়িয়ে দিল? ভোরবেলা নদী এসে গুনে নেবে, কী নিল।",
+  "en": "The sky turns green, the gulls fly low... signal ten, and the sea says no. Who built a wall, who laughed instead? By morning, the river will count its dead."
+ },
+ "win": {
+  "bn": "দশ গৌরব! ঢাক বাজাও ঘাটে ঘাটে — নতুন রাজা আজ সোনারগাঁর হাটে। মাঝিরা গাইবে তোমার নামের গান... কাল আবার খেলা, কে নেবে প্রতিশোধের দান?",
+  "en": "Ten glory! Beat the drums from shore to shore: the river has crowned a king once more. Tonight the boatmen sing your name... tomorrow, your rivals want revenge. Same game?"
+ },
+ "hit": {
+  "bn": "জলে আগুন, আকাশ কালো ধোঁয়ায় — পদ্মা জ্বলছে... পদ্মা তলিয়ে যায়!",
+  "en": "Fire in the water, smoke in the sky: the Padma is burning, the Padma says goodbye!"
+ },
+ "lineup": {
+  "bn": "পুরান ঢাকায় বিয়ে, আলো আর গান... আজ রাতে এক অতিথি নিয়েছে প্রাণ। হাসিমুখে তাকাও, প্রশ্ন করো সাবধানে — খুনিও হাসছে... এই ভিড়েরই মাঝখানে।",
+  "en": "An Old Dhaka wedding, music and light... and one of these guests became a killer tonight. Smile at them all. Ask what you dare. The killer is smiling too... somewhere in there."
+ },
+ "sg-buy": {
+  "bn": "নতুন ঘাট কেনা হলো! এখানে যে নোঙর ফেলবে, তাকে দিতে হবে ভাড়া — টাকা না থাকলে মহাজন আছে, সুদ নেবে কড়া!",
+  "en": "A new port bought! Anyone who docks here pays the rent. No money? The moneylender’s waiting, and his interest bites!"
+ },
+ "sg-rent": {
+  "bn": "ভাড়া দাও, সওদাগর! এ ঘাট তোমার নয়।",
+  "en": "Pay up, merchant! This port isn’t yours."
+ },
+ "sg-thana": {
+  "bn": "থানায় চলো! দারোগা বাবু ডাকছেন... এক দান বসে থাকো, তারপর দেখা যাবে।",
+  "en": "To the Thana! The daroga wants a word... sit out one sail, then we’ll see."
+ },
+ "sg-mohajon": {
+  "bn": "মহাজনের খাতায় নাম উঠল! ধার নিলে শোধ দিতে হয় — সুদে-আসলে, হিসাব করে... না দিলে মহাজন ঘুমায় না, রাত ভরে।",
+  "en": "Your name’s in the moneylender’s book! A loan gets repaid, with interest, every taka... and until it is, the Mohajon doesn’t sleep."
+ },
+ "sg-crash": {
+  "bn": "বাজারে দাম পড়ে গেছে! গোলা ভরা মাল, কিন্তু কেউ কিনতে চায় না...",
+  "en": "Prices have crashed! Granaries full, and nobody’s buying..."
+ },
+ "sg-boom": {
+  "bn": "বাজারে আগুন! দাম চড়ছে, চড়ছে... যার গোলায় মাল আছে, আজ সে-ই রাজা।",
+  "en": "The market’s on fire! Prices climbing and climbing... whoever has goods in the granary is king today."
+ },
+ "sg-season": {
+  "bn": "ঋতু বদলাল! নদী, মাঠ, বাজার — সব চলবে নতুন নিয়মে।",
+  "en": "The season turns! River, fields and market all play by new rules."
+ },
+ "sg-borsha": {
+  "bn": "বর্ষা এল! নদী ফুলছে, নৌকা ছুটছে... আর নিচু মাঠের ধান, ডুবে গেল।",
+  "en": "The monsoon is here! Rivers swelling, boats racing... and the rice in the low fields, drowned."
+ },
+ "sg-sadarghat": {
+  "bn": "সদরঘাট পেরিয়ে এলে! দুশো টাকা তোমার — খরচ করো বুঝে।",
+  "en": "Past Sadarghat! Two hundred taka for you. Spend it wisely."
+ },
+ "tide-stations": {
+  "bn": "যুদ্ধের ঘণ্টা বাজছে! সবাই নিজের জাহাজে — কামান ভরো, চোখ রাখো সাগরে।",
+  "en": "Battle stations! Everyone to your ships. Load the guns, eyes on the sea."
+ },
+ "tide-miss": {
+  "bn": "ঝপাস্‌... শুধু জল।",
+  "en": "Splash... just water."
+ },
+ "lineup-reveal": {
+  "bn": "খুনি ধরা পড়ল! বিয়েবাড়ির ছাদে, ছুরি হাতে... কারণটা শুনলে তোমরা অবাক হবে।",
+  "en": "The killer is caught! On the wedding-house roof, knife in hand... and you won’t believe why."
+ },
+ "kit-laugh-evil": {
+  "bn": "হা... হা... হা... হা-হা-হা-হা!",
+  "en": "(an evil laugh)"
+ },
+ "kit-gasp": {
+  "bn": "হাহ্‌!",
+  "en": "(a sharp gasp)"
+ },
+ "kit-disaster": {
+  "bn": "সর্বনাশ!",
+  "en": "Disaster!"
+ },
+ "kit-bravo": {
+  "bn": "শাবাশ!",
+  "en": "Bravo!"
+ },
+ "kit-oho": {
+  "bn": "ওহো...",
+  "en": "(oh-ho...)"
+ },
+ "num-2": {
+  "bn": "২",
+  "en": "2"
+ },
+ "num-3": {
+  "bn": "৩",
+  "en": "3"
+ },
+ "num-4": {
+  "bn": "৪",
+  "en": "4"
+ },
+ "num-5": {
+  "bn": "৫",
+  "en": "5"
+ },
+ "num-6": {
+  "bn": "৬",
+  "en": "6"
+ },
+ "num-7": {
+  "bn": "৭",
+  "en": "7"
+ },
+ "num-8": {
+  "bn": "৮",
+  "en": "8"
+ },
+ "num-9": {
+  "bn": "৯",
+  "en": "9"
+ },
+ "num-10": {
+  "bn": "১০",
+  "en": "10"
+ },
+ "num-11": {
+  "bn": "১১",
+  "en": "11"
+ },
+ "num-12": {
+  "bn": "১২",
+  "en": "12"
+ }
+}

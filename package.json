@@ -1,0 +1,22 @@
+{
+  "name": "game-night",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Party games for family and friends: one device, or everyone on their phones over home WiFi.",
+  "type": "module",
+  "scripts": {
+    "start": "node platform/server/relay.js",
+    "test": "node platform/test/run.js",
+    "e2e": "node platform/test/e2e.js",
+    "stress": "node platform/test/stress.js",
+    "android:setup": "node platform/android/run-bash.js platform/android/setup-toolchain.sh",
+    "apk": "node platform/android/run-bash.js platform/android/build.sh"
+  },
+  "devDependencies": {
+    "puppeteer-core": "23.11.1",
+    "three": "^0.176.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

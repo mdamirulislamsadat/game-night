@@ -1,0 +1,671 @@
+[
+  {
+    "id": "sonargaon-intro",
+    "game": "SONARGAON",
+    "moment": "The game begins",
+    "emotion": "A storyteller opening a legend. Warm and proud on the first line, a shadow on 'takes it back', then a cheeky challenge on the question.",
+    "bn": "সোনার নদী, সোনার *ধান* — নদী গড়ে রাজার *মান*, আবার নদী-ই কাড়ে *প্রাণ*। পাল তোলো সওদাগর, হাওয়া বুঝে *চলো* — বাংলার সেরা ধনী হবে কে, *বলো*?",
+    "en": "Gold on the water, gold in the *grain*... the river makes kings, and drowns them *again*. Merchants of Sonargaon, raise your *sails*: who'll rule Bengal when the weather *fails*?",
+    "voice": "narrator",
+    "core": true
+  },
+  {
+    "id": "turn",
+    "game": "All games",
+    "moment": "The very first turn only",
+    "emotion": "Playful, teasing, like an uncle at a ludo board. Grin on the last word.",
+    "bn": "তোমার পালা, দান ফেলো — ভাগ্য আজ *কার*? দেখি কপাল খোলে, নাকি ঘনায় *আঁধার*!",
+    "en": "Your turn, my friend: the dice are *warm*. Throw them gently... or throw a *storm*.",
+    "voice": "narrator",
+    "core": true
+  },
+  {
+    "id": "tiger",
+    "game": "SONARGAON",
+    "moment": "Someone rolls a 7",
+    "emotion": "Sudden alarm on 'seven', then slow and sly, almost whispering about the rich one.",
+    "bn": "সাত পড়েছে! নড়ে উঠল সুন্দর*বন*... বাঘ খুঁজছে কার ভরা গোলা, কার জমানো *ধন*। গরিবের ঘরে সে যায় না *কখনো* — আজ সে যাবে তার কাছে, যার গোলা ভরা *এখনো*।",
+    "en": "Seven! Something stirs in the mangrove *gloom*... the tiger has smelled the richest *room*. He never hunts the poor or the *weak* — tonight he wants the one at the *peak*.",
+    "voice": "narrator",
+    "core": true
+  },
+  {
+    "id": "cyclone",
+    "game": "SONARGAON",
+    "moment": "Danger signal 10: landfall",
+    "emotion": "A radio warning rising in panic, then a grim, quiet final line, like a grandmother remembering.",
+    "bn": "আকাশ সবুজ, গাংচিল নিচু *ওড়ে* — দশ নম্বর সংকেত বাজে ঘরে *ঘরে*। কে বেঁধেছে বাঁধ, কে হেসে উড়িয়ে *দিল*? ভোরবেলা নদী এসে গুনে নেবে, কী *নিল*।",
+    "en": "The sky turns green, the gulls fly *low*... signal ten, and the sea says *no*. Who built a wall, who laughed *instead*? By morning, the river will count its *dead*.",
+    "voice": "narrator",
+    "core": true
+  },
+  {
+    "id": "win",
+    "game": "SONARGAON",
+    "moment": "Someone reaches 10 glory",
+    "emotion": "Celebration, almost singing. Then a wink on the last question.",
+    "bn": "দশ গৌরব! ঢাক বাজাও ঘাটে *ঘাটে* — নতুন রাজা আজ সোনারগাঁর *হাটে*। মাঝিরা গাইবে তোমার নামের *গান*... কাল আবার খেলা, কে নেবে প্রতিশোধের *দান*?",
+    "en": "Ten glory! Beat the drums from shore to *shore*: the river has crowned a king once *more*. Tonight the boatmen sing your *name*... tomorrow, your rivals want revenge. Same *game*?",
+    "voice": "narrator",
+    "core": true
+  },
+  {
+    "id": "haunt",
+    "game": "NISHI",
+    "moment": "Night falls",
+    "emotion": "Hushed, slow, close to the mic. Make the rain sound like rain. Whisper the last sentence and stop dead.",
+    "bn": "টিনের চালে টুপটাপ, টুপটাপ, *টুপ*... হারিকেন কাঁপে, বাড়িটা একেবারে *চুপ*। চেনা গলায় কেউ ডাকবে তোমার *নাম* — তিনবার ডাকুক... সাড়া দিলেই শেষ। সেইখানেই *থাম*।",
+    "en": "Rain on the tin roof, tap... tap... *tap*. The lantern shivers, the old doors *snap*. A voice that knows you will call your *name*, three times. Don't answer. Nobody who answers comes back the *same*.",
+    "voice": "narrator",
+    "core": true
+  },
+  {
+    "id": "baul",
+    "game": "DICE & DOOM",
+    "moment": "Your class is revealed",
+    "emotion": "Reverent, like a blessing from an old man on a riverbank. Pause after 'Baul'. Darken on the Rakkhosh.",
+    "bn": "তোমাকে বেছে নিল পথ... তুমি *বাউল*। এক তারে এক সুর, পথ যে *অকূল*। সেই সুরে মরা গাঙে আবার জোয়ার *আসে* — আবার সেই সুরেই রাক্ষস জেগে *হাসে*।",
+    "en": "The road has chosen you... the *Baul*. One string, one song, and no road at *all*. Your tune brings the tide to a river long *dead*... and wakes the Rakkhosh, who smiles in his *bed*.",
+    "voice": "narrator",
+    "core": true
+  },
+  {
+    "id": "body",
+    "game": "MIDNIGHT LAUNCH",
+    "moment": "A body is found",
+    "emotion": "A shout of shock, then cold and slow. Say the repeated 'no one' like a lock clicking shut.",
+    "bn": "নিচতলায় একটা লাশ, এখনো গরম *গা*! ভেঁপু বাজাও... এই লঞ্চ থেকে আজ নামবে না কেউ। *নামবে না*।",
+    "en": "A body on the lower deck, still *warm*! Sound the horn... somebody here came aboard for the *storm*. No one leaves this launch tonight. *No one*.",
+    "voice": "narrator",
+    "core": false
+  },
+  {
+    "id": "hit",
+    "game": "IRON TIDE",
+    "moment": "A ship is sunk",
+    "emotion": "A battle cry. Loud, fast, out of breath.",
+    "bn": "জলে আগুন, আকাশ কালো *ধোঁয়ায়* — পদ্মা জ্বলছে... পদ্মা তলিয়ে *যায়*!",
+    "en": "Fire in the water, smoke in the *sky*: the Padma is burning, the Padma says *goodbye*!",
+    "voice": "narrator",
+    "core": true
+  },
+  {
+    "id": "lineup",
+    "game": "LINEUP",
+    "moment": "The game begins",
+    "emotion": "Noir. Quiet menace, slow. A tiny smile in your voice on the last line.",
+    "bn": "পুরান ঢাকায় বিয়ে, আলো আর *গান*... আজ রাতে এক অতিথি নিয়েছে *প্রাণ*। হাসিমুখে তাকাও, প্রশ্ন করো *সাবধানে* — খুনিও হাসছে... এই ভিড়েরই *মাঝখানে*।",
+    "en": "An Old Dhaka wedding, music and *light*... and one of these guests became a killer *tonight*. Smile at them all. Ask what you *dare*. The killer is smiling too... somewhere in *there*.",
+    "voice": "narrator",
+    "core": true
+  },
+  {
+    "id": "eyes-close",
+    "game": "All games",
+    "moment": "Night begins, one device",
+    "emotion": "Slow and low, like a hypnotist. Leave a long breath before the last word.",
+    "bn": "সবাই চোখ বন্ধ করো। মাথা নিচু। যার হাতে ফোন, শুধু সে-ই দেখবে... কেউ উঁকি দিলে, খেলা *নষ্ট*।",
+    "en": "Everyone, close your eyes. Heads down. Only the one holding the phone may look... anyone who peeks ruins the *game*.",
+    "voice": "narrator",
+    "core": true
+  },
+  {
+    "id": "eyes-open",
+    "game": "All games",
+    "moment": "Night ends, one device",
+    "emotion": "A slow reveal. Let the question hang in the air.",
+    "bn": "চোখ খোলো। রাত শেষ... কিন্তু সবাই কি *আছে*?",
+    "en": "Open your eyes. The night is over... but is everyone still *here*?",
+    "voice": "narrator",
+    "core": true
+  },
+  {
+    "id": "pass-phone",
+    "game": "All games",
+    "moment": "Passing the phone",
+    "emotion": "Quick and friendly, like a host keeping the game moving.",
+    "bn": "ফোনটা পাশের জনকে দাও। বাকিরা অন্যদিকে *তাকাও*।",
+    "en": "Pass the phone on. Everyone else, look *away*.",
+    "voice": "narrator",
+    "core": false
+  },
+  {
+    "id": "game-over",
+    "game": "All games",
+    "moment": "The game ends",
+    "emotion": "Warm, with a grin on the question.",
+    "bn": "খেলা শেষ! কেউ জিতল, কেউ হারল... কিন্তু গল্পটা সবার মনে *রবে* — আরেক দান *হবে*?",
+    "en": "Game over! Someone won, someone lost... but everyone will remember the *story*. One more *round*?",
+    "voice": "narrator",
+    "core": false
+  },
+  {
+    "id": "tell-vote",
+    "game": "TELL",
+    "moment": "Time to vote",
+    "emotion": "Tense, then drop to a dramatic whisper for the second half.",
+    "bn": "সময় শেষ! আঙুল তোলো — কে মিথ্যে *বলছে*? এই টেবিলেই একজন মুখোশ পরে *চলছে*।",
+    "en": "Time’s up! Point your fingers: who’s been *lying*? Someone at this table is wearing a *mask*.",
+    "voice": "narrator",
+    "core": false
+  },
+  {
+    "id": "tell-caught",
+    "game": "TELL",
+    "moment": "A Faker is caught",
+    "emotion": "Triumphant, then sudden caution.",
+    "bn": "ধরা পড়েছে! ...কিন্তু দাঁড়াও। শব্দটা ঠিক বলে দিলে, খেলা উল্টে *যাবে*।",
+    "en": "Caught! ...but wait. Guess the word, and the game turns *around*.",
+    "voice": "narrator",
+    "core": true
+  },
+  {
+    "id": "tell-faker-win",
+    "game": "TELL",
+    "moment": "The Fakers win",
+    "emotion": "Mocking and playful. A villain’s chuckle at the end.",
+    "bn": "ফেকার জিতে গেল! তোমরা সবাই বোকা *বনলে* — মুখোশের পেছনে সে হাসছে *মনে মনে*।",
+    "en": "The Faker wins! You were all *fooled*. Behind the mask, they’re laughing *inside*.",
+    "voice": "narrator",
+    "core": true
+  },
+  {
+    "id": "nishi-call",
+    "game": "NISHI",
+    "moment": "The call (plays on the victim’s phone)",
+    "emotion": "The Nishi itself. Soft, sweet, far too close, like someone you love. Long pauses.",
+    "bn": "...শুনছো? ...আমি। দরজাটা একটু *খোলো*...",
+    "en": "...Are you awake? ...It’s me. Open the door, just a *little*...",
+    "voice": "nishi",
+    "core": true
+  },
+  {
+    "id": "nishi-dawn",
+    "game": "NISHI",
+    "moment": "Dawn, someone is dead",
+    "emotion": "Grave and slow. A shiver on the question.",
+    "bn": "ভোর হলো। পুকুরঘাটে কেউ একজন শুয়ে আছে — ভেজা চুল, খোলা চোখ... কাল রাতে কে তাকে *ডেকেছিল*?",
+    "en": "Dawn. Someone is lying by the pond: wet hair, open eyes... who *called* them last night?",
+    "voice": "narrator",
+    "core": true
+  },
+  {
+    "id": "nishi-bride",
+    "game": "NISHI",
+    "moment": "The bride comes back",
+    "emotion": "Hushed and unsettled. Slow right down on the last two words.",
+    "bn": "বউ ফিরে এসেছে... পুকুর থেকে, ভেজা গায়ে। বলছে, কিছুই মনে নেই। শুধু... *হাসছে*।",
+    "en": "The bride has come back... from the pond, soaking wet. She says she remembers nothing. She just... *smiles*.",
+    "voice": "narrator",
+    "core": true
+  },
+  {
+    "id": "nishi-cellar",
+    "game": "NISHI",
+    "moment": "Someone is locked in the cellar",
+    "emotion": "Cold and final, like a judge.",
+    "bn": "দরজায় তালা পড়ল। মাটির নিচের ঘরে অন্ধকার — এবার দেখা যাবে, তুমি মানুষ, নাকি *অন্য কিছু*।",
+    "en": "The lock turns. Darkness in the cellar. Now we’ll see if you’re human... or something *else*.",
+    "voice": "narrator",
+    "core": false
+  },
+  {
+    "id": "nishi-wedding",
+    "game": "NISHI",
+    "moment": "The wedding morning",
+    "emotion": "Festive at first, then drop to a whisper for the question.",
+    "bn": "সানাই বাজছে! সাত রাত পার, আজ বিয়ে। কিন্তু তার আগে একটা প্রশ্ন — এ বাড়িতে যা হলো, তা কি ভূতের কাজ... নাকি *মানুষের*?",
+    "en": "The shehnai plays! Seven nights are over; today is the wedding. But first, one question: was all this the work of a ghost... or a *person*?",
+    "voice": "narrator",
+    "core": true
+  },
+  {
+    "id": "nishi-truth-ghost",
+    "game": "NISHI",
+    "moment": "The truth: it was a ghost",
+    "emotion": "A ghost story’s ending. Slow and sad, then chilling on the last word.",
+    "bn": "সত্যিটা শোনো। নিশি সত্যিই ছিল। যারা সাড়া দিয়েছিল, তারা আর ফেরেনি... আর কুসুম? সে আজও পুকুরের জলে, *অপেক্ষায়*।",
+    "en": "Hear the truth. The Nishi was real. Those who answered never came back... and Kusum? She’s still in the pond, *waiting*.",
+    "voice": "narrator",
+    "core": true
+  },
+  {
+    "id": "nishi-truth-human",
+    "game": "NISHI",
+    "moment": "The truth: it was a person",
+    "emotion": "A detective’s reveal: calm, sharp, a little contempt at the end.",
+    "bn": "সত্যিটা শোনো। কোনো ভূত ছিল না। ছিল একটা ক্যাসেট, এক চিমটি ঘুমের ওষুধ... আর একজন মানুষ, যে এই বাড়িটা *চেয়েছিল*।",
+    "en": "Hear the truth. There was no ghost. There was a cassette, a pinch of sleeping powder... and one person who *wanted* this house.",
+    "voice": "narrator",
+    "core": true
+  },
+  {
+    "id": "launch-depart",
+    "game": "MIDNIGHT LAUNCH",
+    "moment": "The launch leaves Sadarghat",
+    "emotion": "Do the launch horn with your own voice, then a storyteller’s suspense.",
+    "bn": "ভোঁ-ও-ও! সদরঘাট ছাড়ল সোনার তরী। আকাশে কালো মেঘ, খোলে চুইয়ে চুইয়ে জল... আর যাত্রীদের ভিড়ে মিশে আছে *ডাকাত*।",
+    "en": "Hoooonk! The Shonar Tori leaves Sadarghat. Black clouds above, water seeping into the hold... and *dakats* hiding among the passengers.",
+    "voice": "narrator",
+    "core": true
+  },
+  {
+    "id": "launch-splash",
+    "game": "MIDNIGHT LAUNCH",
+    "moment": "Someone goes overboard",
+    "emotion": "Make the splash with your mouth, then go quiet and sly.",
+    "bn": "ঝপাং! ...কেউ একজন নদীতে পড়ল। কে ধাক্কা দিল? আর যে দেখেছে, সে কি সত্যি *বলবে*?",
+    "en": "Splash! ...Someone went into the river. Who pushed them? And will the one who saw it tell the *truth*?",
+    "voice": "narrator",
+    "core": true
+  },
+  {
+    "id": "launch-barishal",
+    "game": "MIDNIGHT LAUNCH",
+    "moment": "Reaching Barishal",
+    "emotion": "Relief, then a dark wink on the last words.",
+    "bn": "বরিশাল! ঘাটে আলো, লঞ্চ ভিড়ল... যাত্রীরা বেঁচে গেল। *এবারের মতো*।",
+    "en": "Barishal! Lights on the ghat, the launch docks... the passengers survived. *This time*.",
+    "voice": "narrator",
+    "core": true
+  },
+  {
+    "id": "launch-sink",
+    "game": "MIDNIGHT LAUNCH",
+    "moment": "The launch sinks",
+    "emotion": "Panic building, then cold on the last line.",
+    "bn": "জল উঠছে... ডেকে, কেবিনে, গলায়। সোনার তরী ডুবছে — আর ডাকাতেরা নৌকায় বসে *হাসছে*।",
+    "en": "The water’s rising... the deck, the cabins, your throat. The Shonar Tori is sinking, and the dakats are *laughing* from their boat.",
+    "voice": "narrator",
+    "core": true
+  },
+  {
+    "id": "sg-buy",
+    "game": "SONARGAON",
+    "moment": "A port is bought",
+    "emotion": "A proud merchant, then a sly warning.",
+    "bn": "নতুন ঘাট কেনা হলো! এখানে যে নোঙর ফেলবে, তাকে দিতে হবে *ভাড়া* — টাকা না থাকলে মহাজন আছে, সুদ নেবে *কড়া*!",
+    "en": "A new port bought! Anyone who docks here pays the *rent*. No money? The moneylender’s waiting, and his interest *bites*!",
+    "voice": "narrator",
+    "core": false
+  },
+  {
+    "id": "sg-rent",
+    "game": "SONARGAON",
+    "moment": "Paying rent",
+    "emotion": "Short and smug, like a port owner with his hand out.",
+    "bn": "ভাড়া দাও, সওদাগর! এ ঘাট তোমার *নয়*।",
+    "en": "Pay up, merchant! This port isn’t *yours*.",
+    "voice": "narrator",
+    "core": false
+  },
+  {
+    "id": "sg-thana",
+    "game": "SONARGAON",
+    "moment": "Go to the Thana",
+    "emotion": "Comic and stern, like a village policeman.",
+    "bn": "থানায় চলো! দারোগা বাবু ডাকছেন... এক দান বসে থাকো, তারপর *দেখা যাবে*।",
+    "en": "To the Thana! The daroga wants a word... sit out one sail, then we’ll *see*.",
+    "voice": "narrator",
+    "core": true
+  },
+  {
+    "id": "sg-mohajon",
+    "game": "SONARGAON",
+    "moment": "Taking a loan",
+    "emotion": "Slow, oily and menacing, like a moneylender counting coins.",
+    "bn": "মহাজনের খাতায় নাম উঠল! ধার নিলে শোধ দিতে হয় — সুদে-আসলে, *হিসাব করে*... না দিলে মহাজন ঘুমায় না, *রাত ভরে*।",
+    "en": "Your name’s in the moneylender’s book! A loan gets repaid, with interest, every *taka*... and until it is, the Mohajon doesn’t *sleep*.",
+    "voice": "narrator",
+    "core": true
+  },
+  {
+    "id": "sg-crash",
+    "game": "SONARGAON",
+    "moment": "Prices crash",
+    "emotion": "A market crier with bad news.",
+    "bn": "বাজারে দাম পড়ে গেছে! গোলা ভরা মাল, কিন্তু কেউ কিনতে *চায় না*...",
+    "en": "Prices have crashed! Granaries full, and nobody’s *buying*...",
+    "voice": "narrator",
+    "core": false
+  },
+  {
+    "id": "sg-boom",
+    "game": "SONARGAON",
+    "moment": "Prices soar",
+    "emotion": "Excited and fast, like a shout on the trading floor.",
+    "bn": "বাজারে আগুন! দাম চড়ছে, চড়ছে... যার গোলায় মাল আছে, আজ সে-ই *রাজা*।",
+    "en": "The market’s on fire! Prices climbing and climbing... whoever has goods in the granary is *king* today.",
+    "voice": "narrator",
+    "core": false
+  },
+  {
+    "id": "sg-season",
+    "game": "SONARGAON",
+    "moment": "The season turns",
+    "emotion": "A bright announcement, like a herald.",
+    "bn": "ঋতু বদলাল! নদী, মাঠ, বাজার — সব চলবে *নতুন নিয়মে*।",
+    "en": "The season turns! River, fields and market all play by *new rules*.",
+    "voice": "narrator",
+    "core": false
+  },
+  {
+    "id": "sg-borsha",
+    "game": "SONARGAON",
+    "moment": "The monsoon arrives",
+    "emotion": "Joy turning to loss.",
+    "bn": "বর্ষা এল! নদী ফুলছে, নৌকা ছুটছে... আর নিচু মাঠের ধান, *ডুবে গেল*।",
+    "en": "The monsoon is here! Rivers swelling, boats racing... and the rice in the low fields, *drowned*.",
+    "voice": "narrator",
+    "core": true
+  },
+  {
+    "id": "sg-sadarghat",
+    "game": "SONARGAON",
+    "moment": "Passing Sadarghat",
+    "emotion": "Cheerful, like a bank clerk who likes you.",
+    "bn": "সদরঘাট পেরিয়ে এলে! দুশো টাকা তোমার — খরচ করো *বুঝে*।",
+    "en": "Past Sadarghat! Two hundred taka for you. Spend it *wisely*.",
+    "voice": "narrator",
+    "core": false
+  },
+  {
+    "id": "doom-enter",
+    "game": "DICE & DOOM",
+    "moment": "Entering the dungeon",
+    "emotion": "A grandmother’s bedtime story that goes wrong. Warm, then sinister.",
+    "bn": "ঠাকুরমার ঝুলি খুলে গেল। ভেতরে অন্ধকার, ভেতরে গল্প... আর গল্পের ভেতরে যারা থাকে, তারা অনেক দিন মানুষ *দেখেনি*।",
+    "en": "Grandmother’s bag has opened. Inside: darkness, and stories... and the things that live in those stories haven’t seen a human in a long *time*.",
+    "voice": "grandma",
+    "core": true
+  },
+  {
+    "id": "doom-rakkhosh",
+    "game": "DICE & DOOM",
+    "moment": "A rakkhosh appears",
+    "emotion": "The classic rakkhosh chant. Huge, deep, slow and booming. Have fun with it.",
+    "bn": "হাঁউ মাঁউ খাঁউ... মানুষের গন্ধ *পাঁউ*!",
+    "en": "Hau, mau, khau... I smell a *human*!",
+    "voice": "monster",
+    "core": true
+  },
+  {
+    "id": "doom-boss",
+    "game": "DICE & DOOM",
+    "moment": "The Rakkhoshi queen wakes",
+    "emotion": "Urgent, then a conspiratorial whisper.",
+    "bn": "রাক্ষসী রানী জেগেছে! তলোয়ারে তাকে মারা যাবে না — তার প্রাণ লুকানো এক পাখির ভেতরে, খাঁচায়... *কোথায়, কে জানে*।",
+    "en": "The Rakkhoshi queen is awake! No sword can kill her: her life is hidden in a bird, in a cage... *somewhere*.",
+    "voice": "narrator",
+    "core": true
+  },
+  {
+    "id": "doom-critical",
+    "game": "DICE & DOOM",
+    "moment": "Double six",
+    "emotion": "A battle cry. Loud!",
+    "bn": "জোড়া ছক্কা! ভাগ্য আজ তোমার পক্ষে — *মারো*!",
+    "en": "Double six! Fate is on your side. *Strike*!",
+    "voice": "narrator",
+    "core": false
+  },
+  {
+    "id": "doom-fumble",
+    "game": "DICE & DOOM",
+    "moment": "Snake eyes",
+    "emotion": "Wincing sympathy, a little teasing.",
+    "bn": "উফফ... এক আর এক। কপাল খারাপ, *বীর*।",
+    "en": "Ouch... snake eyes. Bad luck, *hero*.",
+    "voice": "narrator",
+    "core": false
+  },
+  {
+    "id": "doom-fall",
+    "game": "DICE & DOOM",
+    "moment": "A hero falls",
+    "emotion": "Mournful and slow.",
+    "bn": "একজন বীর পড়ে গেল... মশালের আলো কাঁপছে। কেউ কি তাকে *তুলবে*?",
+    "en": "A hero has fallen... the torchlight trembles. Will anyone *lift* them?",
+    "voice": "narrator",
+    "core": true
+  },
+  {
+    "id": "doom-bargain",
+    "game": "DICE & DOOM",
+    "moment": "A spirit offers a deal",
+    "emotion": "A spirit bargaining: breathy, greedy, far too friendly.",
+    "bn": "(ফিসফিস করে) আমি তোমাকে পথ দেখাব... বদলে আমাকে কী *দেবে*?",
+    "en": "(a whisper) I’ll show you the way... what will you *give* me?",
+    "voice": "spirit",
+    "core": true
+  },
+  {
+    "id": "doom-byangoma",
+    "game": "DICE & DOOM",
+    "moment": "Resting under the Byangoma tree",
+    "emotion": "Two bird voices, one gruff and one sweet. Storybook magic.",
+    "bn": "ব্যাঙ্গমা বলে, “শুনছিস, ব্যাঙ্গমী?” ব্যাঙ্গমী বলে, “শুনছি গো...” — দুই পাখির গল্পেই লুকিয়ে আছে পথের *দিশা*।",
+    "en": "Byangoma says, “Are you listening, Byangomi?” Byangomi says, “I’m listening...” and in the two birds’ gossip hides the *way*.",
+    "voice": "narrator + birds",
+    "core": true,
+    "segments": [
+      "narrator",
+      "bird-gruff",
+      "bird-sweet",
+      "narrator"
+    ]
+  },
+  {
+    "id": "doom-torch",
+    "game": "DICE & DOOM",
+    "moment": "The torch is dying",
+    "emotion": "Anxious and quiet.",
+    "bn": "মশাল নিভে আসছে... তেল প্রায় *শেষ*।",
+    "en": "The torch is guttering... the oil is nearly *gone*.",
+    "voice": "narrator",
+    "core": true
+  },
+  {
+    "id": "doom-victory",
+    "game": "DICE & DOOM",
+    "moment": "The queen falls",
+    "emotion": "Triumph! Scream as the queen, then cheer as a hero.",
+    "bn": "পাখিটা মরল — আর রাক্ষসী রানী চিৎকার করে লুটিয়ে পড়ল! ঝুলি বন্ধ হলো... বীরেরা ঘরে *ফিরছে*।",
+    "en": "The bird dies, and the Rakkhoshi queen falls screaming! The bag closes... the heroes are coming *home*.",
+    "voice": "narrator",
+    "core": true
+  },
+  {
+    "id": "tide-stations",
+    "game": "IRON TIDE",
+    "moment": "Battle stations",
+    "emotion": "A navy captain shouting orders.",
+    "bn": "যুদ্ধের ঘণ্টা বাজছে! সবাই নিজের জাহাজে — কামান ভরো, চোখ রাখো *সাগরে*।",
+    "en": "Battle stations! Everyone to your ships. Load the guns, eyes on the *sea*.",
+    "voice": "narrator",
+    "core": true
+  },
+  {
+    "id": "tide-miss",
+    "game": "IRON TIDE",
+    "moment": "A miss",
+    "emotion": "Flat and disappointed.",
+    "bn": "ঝপাস্‌... শুধু *জল*।",
+    "en": "Splash... just *water*.",
+    "voice": "narrator",
+    "core": false
+  },
+  {
+    "id": "lineup-reveal",
+    "game": "LINEUP",
+    "moment": "The killer is revealed",
+    "emotion": "A detective savouring the reveal.",
+    "bn": "খুনি ধরা পড়ল! বিয়েবাড়ির ছাদে, ছুরি হাতে... কারণটা শুনলে তোমরা *অবাক হবে*।",
+    "en": "The killer is caught! On the wedding-house roof, knife in hand... and you won’t believe *why*.",
+    "voice": "narrator",
+    "core": true
+  },
+  {
+    "id": "num",
+    "game": "Dice numbers",
+    "moment": "Every dice total, two to twelve",
+    "emotion": "Announce each number like a dice caller, with a clear one-second pause between them. The tool cuts them apart.",
+    "bn": "দুই। তিন। চার। পাঁচ। ছয়। সাত। আট। নয়। দশ। এগারো। বারো।",
+    "en": "Two. Three. Four. Five. Six. Seven. Eight. Nine. Ten. Eleven. Twelve.",
+    "split": [
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+    ],
+    "voice": "narrator",
+    "core": false
+  },
+  {
+    "id": "kit-laugh-evil",
+    "game": "Emotion kit",
+    "moment": "An evil laugh",
+    "emotion": "Start slow and deep, build to a full villain laugh.",
+    "bn": "হা... হা... হা... হা-হা-হা-হা!",
+    "en": "(an evil laugh)",
+    "voice": "monster",
+    "core": true
+  },
+  {
+    "id": "kit-laugh-warm",
+    "game": "Emotion kit",
+    "moment": "A warm chuckle",
+    "emotion": "A friendly uncle laughing at a good move.",
+    "bn": "হেহেহে... বাহ্‌!",
+    "en": "(a warm chuckle)",
+    "voice": "narrator",
+    "core": false
+  },
+  {
+    "id": "kit-gasp",
+    "game": "Emotion kit",
+    "moment": "A gasp",
+    "emotion": "Sudden fright. One sharp breath in.",
+    "bn": "হাহ্‌!",
+    "en": "(a sharp gasp)",
+    "voice": "narrator",
+    "core": true
+  },
+  {
+    "id": "kit-shh",
+    "game": "Emotion kit",
+    "moment": "Shhh",
+    "emotion": "Close to the mic, a long hiss.",
+    "bn": "শ্‌শ্‌শ্‌শ্‌... চুপ।",
+    "en": "(shhh... quiet.)",
+    "voice": "spirit",
+    "core": false
+  },
+  {
+    "id": "kit-scream",
+    "game": "Emotion kit",
+    "moment": "A scream",
+    "emotion": "A real horror scream. Step back from the mic first.",
+    "bn": "না-আ-আ-আ!",
+    "en": "(a scream: nooo!)",
+    "voice": "narrator",
+    "core": true
+  },
+  {
+    "id": "kit-sigh",
+    "game": "Emotion kit",
+    "moment": "A sigh",
+    "emotion": "Long and sad.",
+    "bn": "হায় রে...",
+    "en": "(a sigh: alas...)",
+    "voice": "grandma",
+    "core": false
+  },
+  {
+    "id": "kit-hmm",
+    "game": "Emotion kit",
+    "moment": "Suspicious",
+    "emotion": "Low and doubtful, like a detective.",
+    "bn": "হুমমম...",
+    "en": "(a suspicious hmm)",
+    "voice": "narrator",
+    "core": false
+  },
+  {
+    "id": "kit-disaster",
+    "game": "Emotion kit",
+    "moment": "Disaster!",
+    "emotion": "Shocked and loud.",
+    "bn": "সর্বনাশ!",
+    "en": "Disaster!",
+    "voice": "narrator",
+    "core": false
+  },
+  {
+    "id": "kit-bravo",
+    "game": "Emotion kit",
+    "moment": "Bravo!",
+    "emotion": "Proud and loud.",
+    "bn": "শাবাশ!",
+    "en": "Bravo!",
+    "voice": "narrator",
+    "core": false
+  },
+  {
+    "id": "kit-oho",
+    "game": "Emotion kit",
+    "moment": "Oh-ho",
+    "emotion": "Amused: something interesting just happened.",
+    "bn": "ওহো...",
+    "en": "(oh-ho...)",
+    "voice": "narrator",
+    "core": false
+  },
+  {
+    "id": "kit-count",
+    "game": "Emotion kit",
+    "moment": "A suspense count",
+    "emotion": "Slow, each number lower and quieter.",
+    "bn": "এক... দুই... তিন...",
+    "en": "One... two... three...",
+    "voice": "narrator",
+    "core": false
+  },
+  {
+    "id": "kit-listen",
+    "game": "Emotion kit",
+    "moment": "Are you listening?",
+    "emotion": "A whisper from the dark.",
+    "bn": "শুনছো?",
+    "en": "Are you listening?",
+    "voice": "nishi",
+    "core": false
+  },
+  {
+    "id": "kit-run",
+    "game": "Emotion kit",
+    "moment": "Run!",
+    "emotion": "An urgent shout.",
+    "bn": "পালাও!",
+    "en": "Run!",
+    "voice": "narrator",
+    "core": false
+  },
+  {
+    "id": "kit-wait",
+    "game": "Emotion kit",
+    "moment": "Wait...",
+    "emotion": "A sudden stop, then suspense.",
+    "bn": "দাঁড়াও...",
+    "en": "Wait...",
+    "voice": "narrator",
+    "core": false
+  }
+]

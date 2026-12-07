@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="S.A.D.A.T.">
+<title>Game Night · Record the narrator</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../design.css">
+<style>
+  body { overflow: auto; }
+  .page { max-width: 1060px; margin: 0 auto; padding: 28px max(16px, env(safe-area-inset-right, 0px)) 72px max(16px, env(safe-area-inset-left, 0px)); display: grid; gap: 24px; }
+  .back { font: 600 14px var(--body); color: var(--ink); text-decoration: none; letter-spacing: .1em; }
+  h1 { font-size: clamp(40px, 6vw, 64px); letter-spacing: .14em; }
+  .lead { margin: 6px 0 0; color: var(--ink-2); max-width: 72ch; }
+  .tips { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px; }
+  .tip { background: var(--card); border: 1px solid var(--rule); border-radius: 12px; padding: 12px 14px; font-size: 14px; color: var(--ink-2); }
+  .tip b { display: block; font: 700 13px var(--pixel); letter-spacing: .06em; color: var(--teal); margin-bottom: 4px; }
+  .mic { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; background: var(--ink); color: var(--paper); border-radius: 14px; padding: 12px 16px; }
+  .mic b { font: 700 14px var(--pixel); letter-spacing: .08em; color: #ffe08a; }
+  .meter { flex: 1; min-width: 160px; height: 14px; border-radius: 8px; background: #3a3342; overflow: hidden; border: 2px solid var(--paper); }
+  .meter i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #5cf2a6, #ffd36b 70%, #ff5a4a); transition: width .05s; }
+  .lines { display: grid; gap: 14px; }
+  .line { display: grid; gap: 10px; background: var(--card); border: 1.5px solid var(--rule); border-radius: 16px; padding: 16px 18px; }
+  .line.rec { border-color: var(--red); box-shadow: 0 0 0 3px rgba(217, 72, 59, .25); }
+  .line.saved { border-color: var(--teal); }
+  .meta { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font: 700 12px var(--pixel); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+  .meta .num { background: var(--ink); color: var(--paper); border-radius: 6px; padding: 2px 8px; }
+  .bnline { font: 700 clamp(20px, 2.6vw, 28px)/1.6 var(--bangla); color: var(--ink); }
+  .bnline em, .enline em { font-style: normal; color: #b8461f; }
+  .enline { font-size: 15px; color: var(--ink-2); }
+  .dir { font-size: 14px; background: rgba(214, 239, 233, .55); border-radius: 10px; padding: 8px 12px; color: var(--ink); }
+  .dir::before { content: 'HOW TO SAY IT  '; font: 700 11px var(--pixel); letter-spacing: .08em; color: var(--teal); }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .btns button { min-height: 44px; border-radius: 10px; border: 2px solid var(--ink); background: #fff; padding: 0 14px; font: 700 13px var(--body); letter-spacing: .1em; cursor: pointer; }
+  .btns button.recb { background: var(--red); color: #fff; border-color: var(--red); }
+  .btns button.recb.on { animation: blink 1s infinite; }
+  @keyframes blink { 50% { opacity: .6; } }
+  .btns button:disabled { opacity: .4; cursor: default; }
+  .status { font: 700 13px var(--pixel); color: var(--ink-2); }
+  .status.ok { color: var(--teal); }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .filters button { min-height: 44px; border-radius: 10px; border: 2px solid var(--ink); background: var(--card); padding: 0 14px; font: 700 13px var(--body); letter-spacing: .08em; cursor: pointer; }
+  .filters button.on { background: var(--ink); color: var(--paper); }
+  .progress { font: 700 14px var(--pixel); color: var(--teal); }
+  .line.made { border-color: var(--teal); }
+  .line.made .meta::after { content: '✓ MADE'; color: var(--teal); margin-left: auto; }
+  .meta .first { background: var(--red); color: #fff; border-radius: 6px; padding: 2px 8px; }
+  .line[hidden] { display: none; }
+  .sign { font-size: 12px; letter-spacing: .3em; text-transform: uppercase; color: var(--ink-2); }
+  .sign b { font: 400 22px var(--display); letter-spacing: .14em; color: var(--red); }
+</style>
+</head>
+<body>
+<div class="page">
+  <a class="back" href="../">← ALL PREVIEWS</a>
+  <header>
+    <h1>RECORD THE NARRATOR</h1>
+    <p class="lead">Read each line the way a Bhoot FM host would tell it at midnight. Your takes save into <b>game-night/design/voice/takes/</b>. Then double-click <b>Make My Narrator Voice.bat</b> in design/voice, and each take becomes the narrator: your voice, deep, dark and calm. The <b>emotion kit</b> (laughs, gasps, screams) and the <b>dice numbers</b> get reused all over the games.</p>
+  </header>
+  <div class="tips">
+    <div class="tip"><b>A QUIET ROOM</b>Fan off, door closed. Soft furniture helps; bathrooms echo.</div>
+    <div class="tip"><b>A HAND AWAY</b>About 20 cm from the laptop mic, or use earphones with a mic.</div>
+    <div class="tip"><b>ACT IT, BIG</b>Slower than talking. Whisper the scary parts, shout the battle cries. Over-acting sounds right in a game.</div>
+    <div class="tip"><b>TAKES ARE FREE</b>Record a line as many times as you like; every take is kept. Leave a second of silence before you start.</div>
+  </div>
+  <div class="mic"><b id="micState">MIC OFF</b><div class="meter"><i id="level"></i></div><button type="button" id="micBtn" style="min-height:40px;border-radius:10px;border:0;padding:0 14px;font:700 13px var(--body);letter-spacing:.1em;cursor:pointer">TURN ON MIC</button></div>
+  <div class="filters" id="filters" role="group" aria-label="Show lines"></div>
+  <p class="progress" id="progress"></p>
+  <div class="lines" id="lines"></div>
+  <p class="sign">Created by <b>S.A.D.A.T.</b></p>
+</div>
+<script type="module">
+const $ = id => document.getElementById(id);
+const lines = await (await fetch('../voice/lines.json', { cache: 'no-store' })).json();
+const mark = t => t.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+$('lines').innerHTML = lines.map((l, i) => `<article class="line" id="line-${l.id}" data-id="${l.id}">
+  <div class="meta"><span class="num">${String(i + 1).padStart(2, '0')}</span>${l.first ? '<span class="first">FIRST</span>' : ''}${{ nishi: 'NISHI’S VOICE', grandma: 'GRANDMOTHER', monster: 'MONSTER', spirit: 'SPIRIT', 'narrator + birds': 'NARRATOR + BIRDS' }[l.voice] ? `<span class="num">${{ nishi: 'NISHI’S VOICE', grandma: 'GRANDMOTHER', monster: 'MONSTER', spirit: 'SPIRIT', 'narrator + birds': 'NARRATOR + BIRDS' }[l.voice]}</span>` : ''}<span>${l.game}</span><span>·</span><span>${l.moment}</span></div>
+  <div class="bnline" lang="bn">${mark(l.bn)}</div>
+  <div class="enline">${mark(l.en)}</div>
+  <div class="dir">${l.emotion}</div>
+  <div class="btns"><button type="button" class="recb" data-act="rec">● RECORD</button><button type="button" data-act="play" disabled>▶ LISTEN</button><button type="button" data-act="save" disabled>✓ SAVE TAKE</button><span class="status" data-status>Not recorded yet</span></div>
+</article>`).join('');
+
+// Which lines already have a narrator clip, and the filter chips.
+const made = new Set(await fetch('../voice/made.json', { cache: 'no-store' }).then(r => r.json(), () => []));
+const games = [...new Set(lines.map(l => l.game))];
+let filter = lines.some(l => l.first && !made.has(l.id)) ? 'first' : 'all';
+const show = () => {
+  document.querySelectorAll('.line').forEach(el => {
+    const l = lines.find(x => x.id === el.dataset.id);
+    el.classList.toggle('made', made.has(l.id));
+    el.hidden = filter === 'first' ? !(l.first && !made.has(l.id)) : filter !== 'all' && l.game !== filter;
+  });
+  document.querySelectorAll('#filters button').forEach(b => { b.classList.toggle('on', b.dataset.f === filter); b.setAttribute('aria-pressed', String(b.dataset.f === filter)); });
+  const left = lines.filter(l => l.first && !made.has(l.id)).length;
+  $('progress').textContent = `${made.size} of ${lines.length} lines made · ${left} left in the first set${filter === 'first' && !left ? ': all done, pick a game above' : ''}`;
+};
+$('filters').innerHTML = [['first', 'RECORD THESE FIRST'], ['all', 'ALL'], ...games.map(g => [g, g.toUpperCase()])].map(([f, t]) => `<button type="button" data-f="${f}">${t}</button>`).join('');
+$('filters').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { filter = b.dataset.f; show(); } });
+show();
+
+let stream = null, ctx = null, analyser = null;
+async function micOn() {
+  if (stream) return stream;
+  stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: false, channelCount: 1 } });
+  ctx = new AudioContext();
+  analyser = ctx.createAnalyser();
+  analyser.fftSize = 1024;
+  ctx.createMediaStreamSource(stream).connect(analyser);
+  const buf = new Float32Array(analyser.fftSize);
+  const draw = () => { analyser.getFloatTimeDomainData(buf); let peak = 0; for (const v of buf) peak = Math.max(peak, Math.abs(v)); $('level').style.width = `${Math.min(100, peak * 140)}%`; requestAnimationFrame(draw); };
+  draw();
+  $('micState').textContent = 'MIC ON';
+  $('micBtn').textContent = 'MIC READY';
+  return stream;
+}
+$('micBtn').addEventListener('click', () => micOn().catch(e => { $('micState').textContent = 'MIC BLOCKED: allow it in the address bar'; console.error(e); }));
+
+const takes = {};
+let recorder = null, current = null;
+document.querySelectorAll('.line').forEach(card => {
+  const id = card.dataset.id;
+  const [recB, playB, saveB] = card.querySelectorAll('button');
+  const status = card.querySelector('[data-status]');
+  recB.addEventListener('click', async () => {
+    if (recorder && current === id) { recorder.stop(); return; }
+    if (recorder) return;
+    try { await micOn(); } catch { status.textContent = 'Allow the microphone first'; return; }
+    const chunks = [];
+    recorder = new MediaRecorder(stream, { mimeType: 'audio/webm;codecs=opus', audioBitsPerSecond: 128000 });
+    current = id;
+    recorder.ondataavailable = e => chunks.push(e.data);
+    recorder.onstop = () => {
+      takes[id] = new Blob(chunks, { type: 'audio/webm' });
+      recorder = null; current = null;
+      card.classList.remove('rec');
+      recB.classList.remove('on'); recB.textContent = '● RECORD AGAIN';
+      playB.disabled = saveB.disabled = false;
+      status.textContent = 'Recorded. Listen, then save it.'; status.className = 'status';
+    };
+    recorder.start();
+    card.classList.add('rec');
+    recB.classList.add('on'); recB.textContent = '■ STOP';
+    status.textContent = 'Recording…';
+  });
+  playB.addEventListener('click', () => { if (takes[id]) new Audio(URL.createObjectURL(takes[id])).play(); });
+  saveB.addEventListener('click', async () => {
+    if (!takes[id]) return;
+    saveB.disabled = true; status.textContent = 'Saving…';
+    try {
+      const r = await fetch(`/design/save-take?name=${id}`, { method: 'POST', body: takes[id] });
+      const j = await r.json();
+      status.textContent = `Saved: ${j.saved}`; status.className = 'status ok';
+      card.classList.add('saved');
+    } catch { status.textContent = 'Could not save. Is the preview window still open?'; saveB.disabled = false; }
+  });
+});
+</script>
+</body>
+</html>
