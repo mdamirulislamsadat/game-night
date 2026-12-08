@@ -22,6 +22,15 @@ Eight games that run on one shared device, or on everyone's own phone over home 
 | ![SONARGAON on a phone](docs/screenshots/sonargaon-phone.png) | ![The Night in Numbers recap](docs/screenshots/night-in-numbers-recap.png) |
 | SONARGAON on a player's phone, in Bangla | End-of-game recap with awards (phone view) |
 
+### Bangla-first games
+
+| | |
+|---|---|
+| ![SONARGAON 3D board](docs/screenshots/sonargaon-3d-board.png) | ![SHONAKTO suspect wall](docs/screenshots/shonakto-suspect-wall.png) |
+| SONARGAON: the 3D island and river board, every name in Bangla | SHONAKTO: the suspect wall for the wedding-murder lineup |
+
+![SHONAKTO recap in Bangla](docs/screenshots/shonakto-recap-bangla.png)
+
 ## Why this exists
 
 Most party games are English-only, locked inside paid apps, or need accounts and a good internet connection. Game Night is for a living room: it works offline on one WiFi network, it is free, and several of its games (SONARGAON, NOUJUDDHO, SHONAKTO) are written Bangla first, with the culture and places of Bangladesh in them. Every game's rules are plain, tested JavaScript, so anyone can read them, fix them, translate them or add a new one.
