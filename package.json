@@ -2,6 +2,9 @@
   "name": "game-night",
   "version": "0.2.0",
   "private": true,
+  "license": "MIT",
+  "author": "MD. Amirul Islam Sadat",
+  "repository": "github:mdamirulislamsadat/game-night",
   "description": "Party games for family and friends: one device, or everyone on their phones over home WiFi.",
   "type": "module",
   "scripts": {
