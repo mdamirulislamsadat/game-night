@@ -13,6 +13,15 @@ Eight games that run on one shared device, or on everyone's own phone over home 
   <img src="docs/screenshots/sonargaon-phone.png" alt="SONARGAON on a player's phone" width="220">
 </p>
 
+## Screenshots
+
+| | |
+|---|---|
+| ![Launcher on a tablet](docs/screenshots/launcher-tablet.png) | ![BONRAJ draft on the host screen](docs/screenshots/bonraj-draft-host.png) |
+| The launcher: pick a game, host a party or join one | BONRAJ: drafting beasts, with the narrator's line as a subtitle |
+| ![SONARGAON on a phone](docs/screenshots/sonargaon-phone.png) | ![The Night in Numbers recap](docs/screenshots/night-in-numbers-recap.png) |
+| SONARGAON on a player's phone, in Bangla | End-of-game recap with awards (phone view) |
+
 ## Why this exists
 
 Most party games are English-only, locked inside paid apps, or need accounts and a good internet connection. Game Night is for a living room: it works offline on one WiFi network, it is free, and several of its games (SONARGAON, NOUJUDDHO, SHONAKTO) are written Bangla first, with the culture and places of Bangladesh in them. Every game's rules are plain, tested JavaScript, so anyone can read them, fix them, translate them or add a new one.
