@@ -4,14 +4,18 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { startRelay, track } from './server.js';
 
 const PORT = 3800 + Math.floor(Math.random() * 100);
 const BASE = `http://127.0.0.1:${PORT}`;
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 // The Android build runs this same test against the app's Java relay.
 const server = process.env.RELAY_JAVA
-  ? spawn(process.env.RELAY_JAVA, ['-cp', process.env.RELAY_JAVA_CP, 'app.gamenight.DesktopRelay', ROOT, String(PORT)], { stdio: 'pipe' })
-  : spawn(process.execPath, [fileURLToPath(new URL('../server/relay.js', import.meta.url))], { env: { ...process.env, PORT: String(PORT), NO_BEACON: '1' }, stdio: 'pipe' });
+  ? track(spawn(process.env.RELAY_JAVA, ['-cp', process.env.RELAY_JAVA_CP, 'app.gamenight.DesktopRelay', ROOT, String(PORT)], { stdio: 'pipe' }))
+  : startRelay(PORT, { pipe: true }); // either way it stops with this test
+// Reads the whole body: an unread body left open when the server closes the
+// connection trips an assertion inside Node 24's fetch.
+const getAll = async (url, opts) => { const r = await fetch(url, opts); await r.arrayBuffer(); return r; };
 const which = process.env.RELAY_JAVA ? 'java relay' : 'relay';
 
 const post = async (path, body = {}, text = false) => {
@@ -65,16 +69,16 @@ try {
   const key = info.hostKey;
 
   // Static files: the launcher, games and kit are served; nothing else is.
-  const home = await fetch(`${BASE}/`, { redirect: 'manual' });
+  const home = await getAll(`${BASE}/`, { redirect: 'manual' });
   assert.equal(home.status, 302);
-  assert.equal((await fetch(`${BASE}/platform/web/`)).status, 200);
-  assert.equal((await fetch(`${BASE}/games/bhan/`)).status, 200);
-  const bare = await fetch(`${BASE}/games/bhan`, { redirect: 'manual' });
+  assert.equal((await getAll(`${BASE}/platform/web/`)).status, 200);
+  assert.equal((await getAll(`${BASE}/games/bhan/`)).status, 200);
+  const bare = await getAll(`${BASE}/games/bhan`, { redirect: 'manual' });
   assert.equal(bare.headers.get('location'), '/games/bhan/', 'game folders redirect to a trailing slash');
-  assert.match((await fetch(`${BASE}/platform/web/kit.js`)).headers.get('content-type'), /javascript/);
-  assert.equal((await fetch(`${BASE}/platform/server/relay.js`)).status, 404, 'server code is not served');
-  assert.equal((await fetch(`${BASE}/package.json`)).status, 404);
-  assert.equal((await fetch(`${BASE}/games/..%2f..%2fpackage.json`)).status, 404, 'no path traversal');
+  assert.match((await getAll(`${BASE}/platform/web/kit.js`)).headers.get('content-type'), /javascript/);
+  assert.equal((await getAll(`${BASE}/platform/server/relay.js`)).status, 404, 'server code is not served');
+  assert.equal((await getAll(`${BASE}/package.json`)).status, 404);
+  assert.equal((await getAll(`${BASE}/games/..%2f..%2fpackage.json`)).status, 404, 'no path traversal');
 
   // Only the host key opens a room.
   assert.equal((await post('/relay/host?key=nope&game=tell&title=TELL')).status, 403);

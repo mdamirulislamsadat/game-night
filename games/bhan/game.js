@@ -1,45 +1,54 @@
 // BHAN rules. Pure state changes with no DOM and no network: the runtime runs
 // them on the host screen, or on the one device being passed around.
+// Bangla first: every text the screens show is { bn, en }.
 //
 // A game is several rounds on one secret word:
 //   reveal -> clues -> vote -> out -> clues -> vote -> ... -> over
 // (lastchance slots in whenever a Faker is voted out). The crew wins when
 // every Faker is out; the Fakers win when they equal the rest, or when a
-// caught Faker guesses the word.
+// caught Faker guesses the word. Created by S.A.D.A.T.
 import { PACKS } from './words.js';
 import { random, pick, shuffle, fairPick, bagPick } from '../../platform/web/fair.js';
-import { drawDare } from '../../platform/web/dares.js';
+import { drawDareBoth } from '../../platform/web/dares.js';
+import { bnDigits } from '../../platform/web/i18n.js';
+
+// Bangla text always shows Bangla digits (a digit inside a player's name too).
+const T = (bn, en) => ({ bn: bnDigits(bn), en });
 
 export const meta = {
   id: 'bhan',
   title: 'BHAN',
   titleBn: 'ভান',
   tagline: 'Everyone gets the secret word. Except the Fakers.',
+  taglineBn: 'সবাই গোপন শব্দটা জানে। শুধু ভানকারীরা জানে না।',
+  bangla: true,
+  theme: 'bhan',
   minPlayers: 3,
   maxPlayers: 12,
 };
 
 export const options = [
   {
-    key: 'mode', label: 'Do Fakers know?', type: 'seg',
-    choices: [['blind', 'They know'], ['mirage', 'They don’t know'], ['mixed', 'Mixed']],
-    hint: 'They know: Fakers see FAKER and only the category. They don’t know: Fakers get a similar word and think they’re crew. Mixed: some of each.',
+    key: 'mode', label: T('ভানকারী কি জানে?', 'Do Fakers know?'), type: 'seg',
+    choices: [['blind', T('জানে', 'They know')], ['mirage', T('জানে না', 'They don’t know')], ['mixed', T('মিশিয়ে', 'Mixed')]],
+    hint: T('জানে: ভানকারী শুধু বিষয়টা দেখে। জানে না: ভানকারী কাছাকাছি একটা শব্দ পায়, ভাবে সে-ও দলের। মিশিয়ে: দুই রকমই।',
+      'They know: Fakers see only the category. They don’t know: Fakers get a similar word and think they’re crew. Mixed: some of each.'),
   },
   {
-    key: 'fakers', label: 'Fakers', type: 'seg',
-    choices: [['auto', 'Auto'], [1, '1'], [2, '2'], [3, '3']],
-    hint: 'Auto: 1 for 3–5 players, 2 for 6–8, 3 for 9 or more.',
+    key: 'fakers', label: T('ভানকারী কয়জন', 'Fakers'), type: 'seg',
+    choices: [['auto', T('নিজে থেকে', 'Auto')], [1, T('১', '1')], [2, T('২', '2')], [3, T('৩', '3')]],
+    hint: T('নিজে থেকে: ৩–৫ জনে ১, ৬–৮ জনে ২, ৯ বা বেশিতে ৩।', 'Auto: 1 for 3–5 players, 2 for 6–8, 3 for 9 or more.'),
   },
   {
-    key: 'roles', label: 'Special roles', type: 'seg', choices: [[true, 'On'], [false, 'Off']],
-    hint: 'A Detective (5+ players) and a Joker (7+ players).',
+    key: 'roles', label: T('বিশেষ চরিত্র', 'Special roles'), type: 'seg', choices: [[true, T('চালু', 'On')], [false, T('বন্ধ', 'Off')]],
+    hint: T('গোয়েন্দা (৫+ জন) আর জোকার (৭+ জন)।', 'A Detective (5+ players) and a Joker (7+ players).'),
   },
-  { key: 'clueSeconds', label: 'Clue time each round', type: 'seg', choices: [[60, '1 min'], [90, '1:30'], [150, '2:30']] },
+  { key: 'clueSeconds', label: T('প্রতি দফায় সূত্রের সময়', 'Clue time each round'), type: 'seg', choices: [[60, T('১ মিনিট', '1 min')], [90, T('দেড় মিনিট', '1:30')], [150, T('আড়াই মিনিট', '2:30')]] },
   {
-    key: 'dares', label: 'Dares', type: 'seg', choices: [[true, 'On'], [false, 'Off']],
-    hint: 'Stuck? Do a dare to earn a secret hint. The losing side gets a dare too.',
+    key: 'dares', label: T('চ্যালেঞ্জ', 'Dares'), type: 'seg', choices: [[true, T('চালু', 'On')], [false, T('বন্ধ', 'Off')]],
+    hint: T('আটকে গেছ? একটা চ্যালেঞ্জ করো, গোপন সূত্র পাও। হেরে যাওয়া দলও শেষে একটা চ্যালেঞ্জ পায়।', 'Stuck? Do a dare to earn a secret hint. The losing side gets a dare too.'),
   },
-  { key: 'packs', label: 'Word packs', type: 'multi', choices: PACKS.map(p => [p.id, p.name]) },
+  { key: 'packs', label: T('শব্দের প্যাক', 'Word packs'), type: 'multi', choices: PACKS.map(p => [p.id, p.name]) },
 ];
 
 export const defaultOptions = () => ({
@@ -50,41 +59,49 @@ export const SCORE = { crewWin: 2, survivor: 1, sharpVote: 1, fakerWin: 3, steal
 
 // How each round's clues must be given.
 export const STYLES = [
-  { id: 'plain', name: 'Straight Up', rule: 'One word each. No explaining.' },
-  { id: 'whisper', name: 'Whisper Round', rule: 'Whisper your clue.' },
-  { id: 'sound', name: 'Sound Effects Only', rule: 'No words. Make a sound instead.' },
-  { id: 'point', name: 'Point at It', rule: 'Point at something in the room. No talking.' },
-  { id: 'letter', name: 'Letter Lock', rule: 'Your clue must start with the letter {L}.' },
-  { id: 'mime', name: 'Silent Movie', rule: 'Act it out for three seconds. No sound.' },
-  { id: 'two', name: 'Two Words', rule: 'Exactly two words each.' },
-  { id: 'face', name: 'Face Only', rule: 'Make a face. That is your whole clue.' },
-  { id: 'mic', name: 'Pass the Mic', rule: 'After your clue, point at who goes next. Nobody goes twice.' },
-  { id: 'hot', name: 'Hot Potato', rule: 'Five seconds each. Hesitate and you look guilty.' },
-  { id: 'ghost', name: 'Ghost Voice', rule: 'Say your clue in your spookiest ghost voice.' },
-  { id: 'robot', name: 'Robot Mode', rule: 'Say your clue like a robot.' },
-  { id: 'sing', name: 'Sing It', rule: 'Sing your clue. Any tune you like.' },
-  { id: 'opposite', name: 'Opposite Day', rule: 'Say the opposite of a good clue. Let them work backwards.' },
-  { id: 'news', name: 'Breaking News', rule: 'Announce your clue like a TV news anchor.' },
-  { id: 'syllable', name: 'One Syllable', rule: 'Your clue must be a single syllable.' },
-  { id: 'question', name: 'Questions Only', rule: 'Give your clue as a question.' },
+  { id: 'plain', name: T('সোজাসাপ্টা', 'Straight Up'), rule: T('প্রত্যেকে এক শব্দ। কোনো ব্যাখ্যা নয়।', 'One word each. No explaining.') },
+  { id: 'whisper', name: T('ফিসফিস দফা', 'Whisper Round'), rule: T('সূত্রটা ফিসফিস করে বলো।', 'Whisper your clue.') },
+  { id: 'sound', name: T('শুধু আওয়াজ', 'Sound Effects Only'), rule: T('কোনো কথা নয়। একটা আওয়াজ করো।', 'No words. Make a sound instead.') },
+  { id: 'point', name: T('আঙুল দেখাও', 'Point at It'), rule: T('ঘরের কিছু একটার দিকে আঙুল দেখাও। চুপচাপ।', 'Point at something in the room. No talking.') },
+  { id: 'letter', name: T('অক্ষরের তালা', 'Letter Lock'), rule: T('তোমার সূত্র “{B}” দিয়ে শুরু হতে হবে।', 'Your clue must start with the letter {L}.') },
+  { id: 'mime', name: T('নির্বাক ছবি', 'Silent Movie'), rule: T('তিন সেকেন্ড অভিনয় করে দেখাও। কোনো শব্দ নয়।', 'Act it out for three seconds. No sound.') },
+  { id: 'two', name: T('দুই শব্দ', 'Two Words'), rule: T('প্রত্যেকে ঠিক দুটো শব্দ।', 'Exactly two words each.') },
+  { id: 'face', name: T('শুধু মুখ', 'Face Only'), rule: T('একটা মুখভঙ্গি করো। ওটাই তোমার পুরো সূত্র।', 'Make a face. That is your whole clue.') },
+  { id: 'mic', name: T('মাইক পাস', 'Pass the Mic'), rule: T('সূত্র বলে আঙুল দিয়ে দেখাও কে পরে বলবে। কেউ দুবার নয়।', 'After your clue, point at who goes next. Nobody goes twice.') },
+  { id: 'hot', name: T('গরম আলু', 'Hot Potato'), rule: T('প্রত্যেকে পাঁচ সেকেন্ড। থামলেই সন্দেহ।', 'Five seconds each. Hesitate and you look guilty.') },
+  { id: 'ghost', name: T('ভূতের গলা', 'Ghost Voice'), rule: T('সবচেয়ে ভূতুড়ে গলায় সূত্রটা বলো।', 'Say your clue in your spookiest ghost voice.') },
+  { id: 'robot', name: T('রোবট মোড', 'Robot Mode'), rule: T('রোবটের মতো করে সূত্রটা বলো।', 'Say your clue like a robot.') },
+  { id: 'sing', name: T('গেয়ে বলো', 'Sing It'), rule: T('সূত্রটা গেয়ে শোনাও। যেকোনো সুরে।', 'Sing your clue. Any tune you like.') },
+  { id: 'opposite', name: T('উল্টো দিন', 'Opposite Day'), rule: T('ভালো সূত্রের উল্টোটা বলো। ওরা উল্টে বুঝে নিক।', 'Say the opposite of a good clue. Let them work backwards.') },
+  { id: 'news', name: T('ব্রেকিং নিউজ', 'Breaking News'), rule: T('খবর পাঠকের মতো করে সূত্রটা ঘোষণা করো।', 'Announce your clue like a TV news anchor.') },
+  { id: 'syllable', name: T('এক মাত্রা', 'One Syllable'), rule: T('সূত্রটা হবে এক মাত্রার একটা শব্দ।', 'Your clue must be a single syllable.') },
+  { id: 'question', name: T('শুধু প্রশ্ন', 'Questions Only'), rule: T('সূত্রটা প্রশ্ন করে দাও।', 'Give your clue as a question.') },
 ];
 
 // Surprise events that shake up a round. `when` decides if one can happen now.
 export const EVENTS = [
-  { id: 'hint', name: 'Hint Drop', rule: 'Every Faker just got a secret hint. Watch closely.', when: g => fakersAlive(g).length > 0 },
-  { id: 'double', name: 'Double Trouble', rule: 'This vote can throw out two players.', when: g => g.alive.length >= 6 },
-  { id: 'spotlight', name: 'Spotlight', rule: '{P} gives two clues this round, back to back.', when: () => true },
-  { id: 'interrogate', name: 'Interrogation', rule: 'Everyone may ask {P} one yes-or-no question. Five seconds per answer.', when: g => g.alive.length >= 4 },
-  { id: 'lens', name: 'Detective’s Lens', rule: 'Someone just learned, secretly, whether another player shares their word.', when: g => g.alive.length >= 4 },
-  { id: 'lightning', name: 'Lightning Round', rule: 'Half the usual time. Think fast.', when: () => true },
-  { id: 'blackout', name: 'Blackout Vote', rule: 'Once the vote starts, nobody may say a word.', when: () => true },
+  { id: 'hint', name: T('সূত্র ফাঁস', 'Hint Drop'), rule: T('প্রত্যেক ভানকারী এইমাত্র একটা গোপন সূত্র পেল। চোখ রাখো।', 'Every Faker just got a secret hint. Watch closely.'), when: g => fakersAlive(g).length > 0 },
+  { id: 'double', name: T('ডাবল বিপদ', 'Double Trouble'), rule: T('এই ভোটে দুজন বাদ যেতে পারে।', 'This vote can throw out two players.'), when: g => g.alive.length >= 6 },
+  { id: 'spotlight', name: T('স্পটলাইট', 'Spotlight'), rule: T('{P} এই দফায় পরপর দুটো সূত্র দেবে।', '{P} gives two clues this round, back to back.'), when: () => true },
+  { id: 'interrogate', name: T('জেরা', 'Interrogation'), rule: T('সবাই {P}-কে একটা হ্যাঁ-না প্রশ্ন করতে পারে। উত্তরে পাঁচ সেকেন্ড।', 'Everyone may ask {P} one yes-or-no question. Five seconds per answer.'), when: g => g.alive.length >= 4 },
+  { id: 'lens', name: T('গোয়েন্দার চশমা', 'Detective’s Lens'), rule: T('কেউ একজন গোপনে জানল, আরেকজনের শব্দ তার সাথে মেলে কি না।', 'Someone just learned, secretly, whether another player shares their word.'), when: g => g.alive.length >= 4 },
+  { id: 'lightning', name: T('বিদ্যুৎ দফা', 'Lightning Round'), rule: T('অর্ধেক সময়। তাড়াতাড়ি ভাবো।', 'Half the usual time. Think fast.'), when: () => true },
+  { id: 'blackout', name: T('নিঃশব্দ ভোট', 'Blackout Vote'), rule: T('ভোট শুরু হলে কেউ একটা কথাও বলবে না।', 'Once the vote starts, nobody may say a word.'), when: () => true },
 ];
 
 const LETTERS = 'ABCDEFGHIKLMNOPRSTW';
+const LETTERS_BN = 'কখগচজটডতদনপবমরলশসহ';
 const isFaker = kind => kind === 'blind' || kind === 'mirage';
 const fakersAlive = g => g.alive.filter(id => isFaker(g.roles[id]));
 const wordOf = (g, id) => (g.roles[id] === 'blind' ? null : g.roles[id] === 'mirage' ? g.decoy : g.word);
+const sameWord = (g, a, b) => wordOf(g, a)?.en === wordOf(g, b)?.en;
 const nameOf = (match, id) => match.players.find(p => p.id === id)?.name ?? '?';
+const fill = (t, key, value) => ({ bn: t.bn.replace(key, value.bn ?? value), en: t.en.replace(key, value.en ?? value) });
+
+// The recorded narrator. core lines play once a game even at "Big moments only".
+const say = (g, clip, core = false) => { const first = core && !g.said[clip]; if (core) g.said[clip] = true; return { type: 'say', clip, core: first }; };
+// A subtitle with no recording (the TV shows it; nobody speaks it).
+const line = text => ({ type: 'say', text });
 
 export function fakerCount(n, setting) {
   const max = Math.max(1, Math.floor((n - 1) / 2));
@@ -133,7 +150,7 @@ export function startGame(match, { rng = random } = {}) {
   match.game = {
     no: match.gameNo,
     phase: 'reveal',
-    packId, category: pack.name,
+    packId, family: pack.family[Number(index)], category: pack.name,
     word: flip ? pair[1] : pair[0],
     decoy: flip ? pair[0] : pair[1],
     roles,
@@ -144,13 +161,14 @@ export function startGame(match, { rng = random } = {}) {
     style: null, event: null, order: [],
     clueSeconds: options.clueSeconds, roundSeconds: options.clueSeconds, clueEndsAt: null,
     votes: {}, bets: {}, calledBy: null, tally: null,
-    lastOut: [], outNote: null, guesser: null, guessNote: null, choices: null,
+    lastOut: [], outNote: null, guesser: null, guessNote: null, stolen: false, choices: null,
     dare: null, daresUsed: {}, hintLevel: {}, scanned: null,
     inbox: Object.fromEntries(ids.map(id => [id, []])), msgSeq: 0,
     gains: Object.fromEntries(ids.map(id => [id, 0])),
+    said: {},
     result: null,
   };
-  return [{ type: 'sfx', name: 'reveal' }, { type: 'say', text: `Game ${match.gameNo}. Everyone, check your secret card.` }];
+  return [{ type: 'sfx', name: 'reveal' }, line(T(`খেলা ${match.gameNo}। সবাই নিজের গোপন কার্ড দেখো।`, `Game ${match.gameNo}. Everyone, check your secret card.`))];
 }
 
 function gain(match, id, pts) {
@@ -164,15 +182,29 @@ function message(g, id, text, label, urgent = false) {
   g.inbox[id].push({ id: ++g.msgSeq, label, text, urgent });
 }
 
-function fakerHint(g, id) {
+// Letters as people read them: a Bangla "letter" is a whole grapheme (কা, ক্ষ).
+const graphemes = s => {
+  const t = s.replace(/[\s.&'-]/g, '');
+  try { return [...new Intl.Segmenter('bn', { granularity: 'grapheme' }).segment(t)].map(x => x.segment); } catch { return [...t]; }
+};
+const firstOf = w => ({ bn: graphemes(w.bn)[0], en: graphemes(w.en)[0].toUpperCase() });
+const lastOf = w => ({ bn: graphemes(w.bn).at(-1), en: graphemes(w.en).at(-1).toLowerCase() });
+
+function fakerHint(g, id, rng) {
   const level = (g.hintLevel[id] = (g.hintLevel[id] ?? 0) + 1);
-  const letters = g.word.replace(/[^A-Za-z]/g, '');
-  const text = g.roles[id] === 'mirage'
-    ? (level === 1 ? `Something is off… The crew’s word has ${letters.length} letters.` : `The crew’s word starts with “${g.word[0]}”.`)
-    : level === 1 ? `The word starts with “${g.word[0]}”.`
-      : level === 2 ? `The word has ${letters.length} letters.`
-        : `The word ends with “${letters.at(-1).toLowerCase()}”.`;
-  return text;
+  const w = g.word;
+  const starts = () => fill(T('শব্দটা শুরু “{A}” দিয়ে।', 'The word starts with “{A}”.'), '{A}', firstOf(w));
+  const ends = () => fill(T('শব্দটা শেষ হয় “{A}” দিয়ে।', 'The word ends with “{A}”.'), '{A}', lastOf(w));
+  const notIt = () => {
+    const pool = PACKS.find(p => p.id === g.packId).pairs.flat().filter(x => x.en !== w.en && x.en !== g.decoy.en);
+    return fill(T('শব্দটা “{A}” নয়।', 'The word is NOT “{A}”.'), '{A}', pick(pool, rng));
+  };
+  if (g.roles[id] === 'mirage') {
+    if (level === 1) return fill(T('কিছু একটা গোলমাল… দলের শব্দটা শেষ হয় “{A}” দিয়ে।', 'Something is off… The crew’s word ends with “{A}”.'), '{A}', lastOf(w));
+    if (level === 2) return fill(T('দলের শব্দটা শুরু “{A}” দিয়ে।', 'The crew’s word starts with “{A}”.'), '{A}', firstOf(w));
+    return notIt();
+  }
+  return level === 1 ? starts() : level === 2 ? ends() : notIt();
 }
 
 function beginRound(match, { now, rng }) {
@@ -183,22 +215,25 @@ function beginRound(match, { now, rng }) {
 
   const styleId = bagPick(STYLES.map(s => s.id), match.carry.usedStyles, rng);
   const style = STYLES.find(s => s.id === styleId);
-  g.style = { ...style, rule: style.rule.replace('{L}', pick([...LETTERS], rng)) };
+  g.style = { id: style.id, name: style.name, rule: fill(fill(style.rule, '{L}', pick([...LETTERS], rng)), '{B}', pick([...LETTERS_BN], rng)) };
 
   g.event = null;
   const eligible = EVENTS.filter(e => e.when(g));
   if (eligible.length && rng() < (g.round === 1 ? 0.3 : 0.55)) {
     const def = pick(eligible, rng);
     g.event = { id: def.id, name: def.name, rule: def.rule };
-    if (def.rule.includes('{P}')) {
+    if (def.rule.en.includes('{P}')) {
       g.event.target = pick(g.alive, rng);
-      g.event.rule = def.rule.replace('{P}', nameOf(match, g.event.target));
+      g.event.rule = fill(def.rule, '{P}', nameOf(match, g.event.target));
     }
-    if (def.id === 'hint') for (const id of fakersAlive(g)) message(g, id, fakerHint(g, id), 'Hint Drop');
+    if (def.id === 'hint') for (const id of fakersAlive(g)) message(g, id, fakerHint(g, id, rng), T('সূত্র ফাঁস', 'Hint Drop'));
     if (def.id === 'lens') {
       const a = pick(g.alive.filter(id => g.roles[id] !== 'blind'), rng);
       const b = pick(g.alive.filter(id => id !== a), rng);
-      message(g, a, `${nameOf(match, b)} has ${wordOf(g, a) === wordOf(g, b) ? 'the SAME word as you' : 'a DIFFERENT word from you'}.`, 'Detective’s Lens');
+      const nb = nameOf(match, b);
+      message(g, a, sameWord(g, a, b)
+        ? T(`${nb}-এর শব্দ তোমার শব্দের সাথে মেলে।`, `${nb} has the SAME word as you.`)
+        : T(`${nb}-এর শব্দ তোমার থেকে আলাদা।`, `${nb} has a DIFFERENT word from you.`), T('গোয়েন্দার চশমা', 'Detective’s Lens'));
     }
   }
 
@@ -209,8 +244,8 @@ function beginRound(match, { now, rng }) {
   g.roundSeconds = g.event?.id === 'lightning' ? Math.round(g.clueSeconds / 2) : g.clueSeconds;
   g.clueEndsAt = now + g.roundSeconds * 1000;
 
-  const events = [{ type: 'sfx', name: 'twist' }, { type: 'say', text: `Round ${g.round}. ${g.style.name}. ${g.style.rule}` }];
-  if (g.event) events.push({ type: 'flash', text: g.event.name, tone: 'gold' }, { type: 'say', text: `Twist! ${g.event.name}. ${g.event.rule}` });
+  const events = [{ type: 'sfx', name: 'twist' }, line(T(`দফা ${g.round}। ${g.style.name.bn}। ${g.style.rule.bn}`, `Round ${g.round}. ${g.style.name.en}. ${g.style.rule.en}`))];
+  if (g.event) events.push({ type: 'flash', text: g.event.name, tone: 'gold' }, say(g, 'kit-oho'));
   return events;
 }
 
@@ -220,17 +255,21 @@ function callVote(match, by, now) {
   if (g.dare) g.dare = null; // a vote ends any dare in progress
   g.phase = 'vote';
   g.calledBy = by;
-  const text = by === 'TIME' ? 'TIME’S UP' : by === 'BUZZER' ? 'BUZZER!' : by === 'HOST' ? 'VOTE!' : `${by} calls the vote!`;
+  const text = by === 'TIME' ? T('সময় শেষ!', 'TIME’S UP') : by === 'BUZZER' ? T('বাজার!', 'BUZZER!') : by === 'HOST' ? T('ভোট!', 'VOTE!') : T(`${by} ভোট ডাকল!`, `${by} calls the vote!`);
   return [
     { type: 'sfx', name: 'buzz' },
     { type: 'flash', text },
-    { type: 'say', text: g.event?.id === 'blackout' ? 'Blackout vote. Not a single word.' : 'Vote now. Who is faking?' },
+    g.event?.id === 'blackout' ? say(g, 'kit-shh') : say(g, 'tell-vote', true),
   ];
 }
 
+// The caught Faker picks from the secret word's own family (all close words,
+// always including the look-alike), so the clues alone don't give it away.
 function buildChoices(g, rng) {
-  const pool = [...new Set(PACKS.find(p => p.id === g.packId).pairs.flat())].filter(w => w !== g.word);
-  return shuffle([g.word, ...shuffle(pool, rng).slice(0, 7)], rng);
+  const pack = PACKS.find(p => p.id === g.packId);
+  const family = pack.families[g.family].filter(w => w.en !== g.word.en && w.en !== g.decoy.en);
+  const others = pack.pairs.flat().filter(w => w.en !== g.word.en && w.en !== g.decoy.en && !family.includes(w));
+  return shuffle([g.word, g.decoy, ...shuffle(family, rng), ...shuffle(others, rng)].slice(0, 8), rng);
 }
 
 // Most votes goes out, but only with more votes than Skip and no tie at the top.
@@ -249,11 +288,11 @@ function tally(match, { rng }) {
     if (g.event?.id === 'double' && clear(1)) out.push(ranked[1][0]);
   }
 
-  const events = [{ type: 'suspense', text: 'Counting votes…' }];
+  const events = [{ type: 'suspense', text: T('ভোট গোনা হচ্ছে…', 'Counting votes…'), ms: 2600 }];
   if (!out.length) {
     g.outNote = !ranked.length || skip >= (ranked[0]?.[1] ?? 0) ? 'skip' : 'tie';
     g.phase = 'out';
-    return [...events, { type: 'say', text: g.outNote === 'skip' ? 'The table skips. Nobody goes.' : 'A tie. Nobody goes.' }];
+    return [...events, say(g, 'kit-hmm'), line(g.outNote === 'skip' ? T('টেবিল বাদ দিল। কেউ যাচ্ছে না।', 'The table skips. Nobody goes.') : T('সমান ভোট। কেউ যাচ্ছে না।', 'A tie. Nobody goes.'))];
   }
 
   g.lastOut = out.map(id => ({ id, kind: g.roles[id] }));
@@ -269,7 +308,7 @@ function tally(match, { rng }) {
     g.guesser = caught;
     g.choices = buildChoices(g, rng);
     g.phase = 'lastchance';
-    return [...events, { type: 'sfx', name: 'reveal' }, { type: 'say', text: `${nameOf(match, caught)} was a Faker! One last chance to guess the word.` }];
+    return [...events, { type: 'sfx', name: 'reveal' }, { type: 'flash', text: T(`${nameOf(match, caught)} ভানকারী!`, `${nameOf(match, caught)} was a Faker!`), tone: 'red' }, say(g, 'tell-caught', true)];
   }
   return [...events, ...afterElimination(match, rng)];
 }
@@ -278,24 +317,26 @@ function afterElimination(match, rng) {
   const g = match.game;
   const fakers = fakersAlive(g).length;
   const others = g.alive.length - fakers;
-  if (fakers === 0) return finish(match, 'crew', 'Every Faker was caught.', null, rng);
-  if (fakers >= others) return finish(match, 'fakers', 'The Fakers now match the rest of the table.', null, rng);
+  if (fakers === 0) return finish(match, 'crew', T('সব ভানকারী ধরা পড়েছে।', 'Every Faker was caught.'), null, rng);
+  if (fakers >= others) return finish(match, 'fakers', T('ভানকারীরা এখন বাকিদের সমান।', 'The Fakers now match the rest of the table.'), null, rng);
   g.phase = 'out';
-  const left = g.lastOut.map(o => `${nameOf(match, o.id)} was ${label(o.kind)}`).join('. ');
-  return [{ type: 'say', text: `${left}. ${fakers} ${fakers === 1 ? 'Faker remains' : 'Fakers remain'}.` }];
+  const innocent = g.lastOut.some(o => !isFaker(o.kind) && o.kind !== 'joker');
+  const left = T(`${fakers} জন ভানকারী এখনো আছে।`, `${fakers} ${fakers === 1 ? 'Faker remains' : 'Fakers remain'}.`);
+  return [innocent ? say(g, 'kit-sigh') : say(g, 'kit-gasp'), line(left)];
 }
-
-const label = kind => ({ crew: 'crew', detective: 'the Detective', joker: 'the Joker', blind: 'a Faker', mirage: 'a Faker' }[kind]);
 
 function resolveGuess(match, word, rng) {
   const g = match.game;
   const name = nameOf(match, g.guesser);
-  if (word === g.word) {
-    g.guessNote = `${name} guessed “${word}”. Correct!`;
-    return [{ type: 'suspense', text: 'Checking…' }, ...finish(match, 'fakers', `${name} was caught, but guessed the word.`, g.guesser, rng)];
+  const w = g.choices.find(x => x.en === word);
+  const checking = { type: 'suspense', text: T('মিলিয়ে দেখা হচ্ছে…', 'Checking…'), ms: 2400 };
+  if (word === g.word.en) {
+    g.stolen = true;
+    g.guessNote = T(`${name} বলল “${w.bn}”। ঠিক!`, `${name} guessed “${w.en}”. Correct!`);
+    return [checking, say(g, 'kit-laugh-evil', true), ...finish(match, 'fakers', T(`${name} ধরা পড়েও শব্দটা ঠিক বলে দিল।`, `${name} was caught, but guessed the word.`), g.guesser, rng)];
   }
-  g.guessNote = `${name} guessed “${word}”. Wrong!`;
-  return [{ type: 'suspense', text: 'Checking…' }, ...afterElimination(match, rng)];
+  g.guessNote = T(`${name} বলল “${w.bn}”। ভুল!`, `${name} guessed “${w.en}”. Wrong!`);
+  return [checking, { type: 'flash', text: T('ভুল!', 'Wrong!'), tone: 'green' }, ...afterElimination(match, rng)];
 }
 
 function finish(match, winner, reason, stealer, rng) {
@@ -309,12 +350,13 @@ function finish(match, winner, reason, stealer, rng) {
   for (const [ghost, target] of Object.entries(g.bets)) if (isFaker(g.roles[target])) gain(match, ghost, SCORE.ghostBet);
   g.result = {
     winner, reason,
-    loserDare: match.options.dares ? drawDare(match.carry.usedDares, rng, ['sing', 'voice', 'act', 'move', 'silly']) : null,
-    loserTeam: winner === 'crew' ? 'Fakers' : 'Crew',
+    loserDare: match.options.dares ? drawDareBoth(match.carry.usedDares, rng, ['sing', 'voice', 'act', 'move', 'silly']) : null,
+    loserTeam: winner === 'crew' ? 'fakers' : 'crew',
   };
   return [
     { type: 'sfx', name: winner === 'crew' ? 'win' : 'lose' },
-    { type: 'say', text: winner === 'crew' ? `The crew wins! ${reason}` : `The Fakers win! ${reason} The word was ${g.word}.` },
+    winner === 'crew' ? say(g, 'kit-bravo', true) : say(g, 'tell-faker-win', true),
+    { type: 'flash', text: winner === 'crew' ? T('দল জিতল!', 'The crew wins!') : T('ভানকারীরা জিতল!', 'The Fakers win!'), tone: winner === 'crew' ? 'gold' : 'red' },
   ];
 }
 
@@ -323,11 +365,11 @@ function requestDare(match, pid, now, rng) {
   if (!match.options.dares || g.phase !== 'clues' || g.dare || !g.alive.includes(pid)) return;
   if ((g.daresUsed[pid] ?? 0) >= 2) return;
   g.daresUsed[pid] = (g.daresUsed[pid] ?? 0) + 1;
-  g.dare = { pid, at: now, text: drawDare(match.carry.usedDares, rng, ['sing', 'voice', 'act', 'move', 'silly']) };
+  g.dare = { pid, at: now, text: drawDareBoth(match.carry.usedDares, rng, ['sing', 'voice', 'act', 'move', 'silly']) };
   return [
     { type: 'sfx', name: 'twist' },
-    { type: 'flash', text: 'DARE!', tone: 'gold' },
-    { type: 'say', text: `${nameOf(match, pid)}’s dare. ${g.dare.text}` },
+    { type: 'flash', text: T('চ্যালেঞ্জ!', 'DARE!'), tone: 'gold' },
+    line(T(`${nameOf(match, pid)}-এর চ্যালেঞ্জ: ${g.dare.text.bn}`, `${nameOf(match, pid)}’s dare. ${g.dare.text.en}`)),
   ];
 }
 
@@ -338,14 +380,18 @@ function endDare(match, done, now, rng) {
   const { pid, at } = g.dare;
   g.dare = null;
   g.clueEndsAt += Math.max(0, now - at);
-  if (!done) return [{ type: 'sfx', name: 'lose' }, { type: 'flash', text: 'Chickened out!' }];
+  if (!done) return [{ type: 'sfx', name: 'lose' }, { type: 'flash', text: T('ভয় পেয়ে পালাল!', 'Chickened out!') }];
+  const label = T('চ্যালেঞ্জের পুরস্কার', 'Dare reward');
   if (isFaker(g.roles[pid])) {
-    message(g, pid, fakerHint(g, pid), 'Dare reward', true);
+    message(g, pid, fakerHint(g, pid, rng), label, true);
   } else {
-    const same = g.alive.filter(o => o !== pid && wordOf(g, o) === wordOf(g, pid));
-    message(g, pid, same.length ? `Clean read: ${nameOf(match, pick(same, rng))} has the same word as you.` : 'No clean reads left. Trust your gut.', 'Dare reward', true);
+    const same = g.alive.filter(o => o !== pid && sameWord(g, o, pid));
+    const who = same.length ? nameOf(match, pick(same, rng)) : null;
+    message(g, pid, who
+      ? T(`পরিষ্কার খবর: ${who}-এর শব্দ তোমার সাথে মেলে।`, `Clean read: ${who} has the same word as you.`)
+      : T('আর কোনো পরিষ্কার খবর নেই। মন যা বলে, তাই করো।', 'No clean reads left. Trust your gut.'), label, true);
   }
-  return [{ type: 'sfx', name: 'win' }, { type: 'flash', text: 'Dare complete!', tone: 'gold' }];
+  return [{ type: 'sfx', name: 'win' }, { type: 'flash', text: T('চ্যালেঞ্জ পূরণ!', 'Dare complete!'), tone: 'gold' }];
 }
 
 export function act(match, pid, a, { now = Date.now(), rng = random } = {}) {
@@ -373,7 +419,7 @@ export function act(match, pid, a, { now = Date.now(), rng = random } = {}) {
       g.bets[pid] = a.target;
       return [];
     case 'guess':
-      if (g.phase !== 'lastchance' || pid !== g.guesser || !g.choices.includes(a.word)) return;
+      if (g.phase !== 'lastchance' || pid !== g.guesser || !g.choices.some(w => w.en === a.word)) return;
       return resolveGuess(match, a.word, rng);
     case 'dare':
       return requestDare(match, pid, now, rng);
@@ -382,8 +428,10 @@ export function act(match, pid, a, { now = Date.now(), rng = random } = {}) {
         && g.alive.includes(a.target) && a.target !== pid;
       if (!ok) return;
       g.scanned = a.target;
-      const same = wordOf(g, a.target) === wordOf(g, pid);
-      message(g, pid, `${nameOf(match, a.target)} has ${same ? 'the SAME word as you' : 'a DIFFERENT word from you'}.`, 'Detective scan', true);
+      const nt = nameOf(match, a.target);
+      message(g, pid, sameWord(g, a.target, pid)
+        ? T(`${nt}-এর শব্দ তোমার শব্দের সাথে মেলে।`, `${nt} has the SAME word as you.`)
+        : T(`${nt}-এর শব্দ তোমার থেকে আলাদা।`, `${nt} has a DIFFERENT word from you.`), T('গোয়েন্দার তল্লাশি', 'Detective scan'), true);
       return [];
     }
   }
@@ -417,10 +465,13 @@ export function chatChannels(match, pid) {
   const channels = [];
   const blindAlive = g.alive.filter(id => g.roles[id] === 'blind');
   if (g.roles[pid] === 'blind' && g.alive.includes(pid) && blindAlive.length >= 2) {
-    channels.push({ id: 'fakers', label: 'Fakers', tone: 'bad', quick: ['Any idea what the word is?', 'Copy my clues', 'Vote with me', 'Blame someone', 'Stay calm'] });
+    channels.push({
+      id: 'fakers', label: T('ভানকারীরা', 'Fakers'), tone: 'bad',
+      quick: [T('শব্দটা কী হতে পারে?', 'Any idea what the word is?'), T('আমার সূত্র নকল করো', 'Copy my clues'), T('আমার সাথে ভোট দাও', 'Vote with me'), T('কাউকে দোষ দাও', 'Blame someone'), T('মাথা ঠান্ডা রাখো', 'Stay calm')],
+    });
   }
   if (!g.alive.includes(pid)) {
-    channels.push({ id: 'ghosts', label: 'Ghosts', tone: 'ghost', quick: ['I knew it!', 'They’re lying 👀', 'So close…', 'Boo 👻'] });
+    channels.push({ id: 'ghosts', label: T('ভূতেরা', 'Ghosts'), tone: 'ghost', quick: [T('আমি জানতাম!', 'I knew it!'), T('মিথ্যে বলছে 👀', 'They’re lying 👀'), T('একটুর জন্য…', 'So close…'), T('ভাউ 👻', 'Boo 👻')] });
   }
   return channels;
 }
@@ -440,18 +491,20 @@ function cardFor(match, pid) {
   const g = match.game;
   const kind = g.roles[pid];
   const mirageInPlay = Object.values(g.roles).includes('mirage');
-  const plainNote = mirageInPlay ? 'Someone has a slightly different word. It might be you.' : 'Prove you know it without giving it away.';
+  const doubt = T('কারও শব্দ একটু আলাদা। সেটা তুমিও হতে পারো।', 'Someone has a slightly different word. It might be you.');
+  const plainNote = mirageInPlay ? doubt : T('প্রমাণ করো যে তুমি শব্দটা জানো, কিন্তু ফাঁস করো না।', 'Prove you know it without giving it away.');
   switch (kind) {
     case 'blind': {
-      const mates = Object.keys(g.roles).filter(id => id !== pid && g.roles[id] === 'blind').map(id => nameOf(match, id));
+      const mates = Object.keys(g.roles).filter(id => id !== pid && g.roles[id] === 'blind').map(id => nameOf(match, id)).join(', ');
       return {
-        role: 'Faker', tone: 'bad', word: null, category: g.category,
-        note: mates.length ? `Your fellow Faker: ${mates.join(', ')}. Blend in and work out the word.` : 'You don’t have the word. Blend in, listen, and work it out.',
+        role: 'faker', word: null, category: g.category,
+        note: mates ? T(`তোমার সঙ্গী ভানকারী: ${mates}। মিশে যাও, শব্দটা বের করো।`, `Your fellow Faker: ${mates}. Blend in and work out the word.`)
+          : T('তুমি শব্দটা জানো না। মিশে যাও, শোনো, আর বের করো।', 'You don’t have the word. Blend in, listen, and work it out.'),
       };
     }
-    case 'mirage': return { role: null, word: g.decoy, category: g.category, note: 'Someone has a slightly different word. It might be you.' };
-    case 'detective': return { role: 'Detective', tone: 'good', word: g.word, category: g.category, note: 'Once per game, secretly scan a player to learn if their word matches yours.' };
-    case 'joker': return { role: 'Joker', tone: 'wild', word: g.word, category: g.category, note: `Act suspicious! If the table votes you out, you score +${SCORE.joker}.` };
+    case 'mirage': return { role: null, word: g.decoy, category: g.category, note: doubt };
+    case 'detective': return { role: 'detective', word: g.word, category: g.category, note: T('খেলায় একবার, গোপনে একজনকে তল্লাশি করো: তার শব্দ তোমার সাথে মেলে কি না।', 'Once per game, secretly scan a player to learn if their word matches yours.') };
+    case 'joker': return { role: 'joker', word: g.word, category: g.category, note: T(`সন্দেহজনক আচরণ করো! টেবিল তোমাকে বাদ দিলে তুমি পাবে +${SCORE.joker}।`, `Act suspicious! If the table votes you out, you score +${SCORE.joker}.`) };
     default: return { role: null, word: g.word, category: g.category, note: plainNote };
   }
 }
@@ -488,7 +541,7 @@ export function publicView(match) {
   v.voted = g.phase === 'vote' ? Object.keys(g.votes) : [];
   v.calledBy = g.calledBy;
   v.daresOn = match.options.dares;
-  v.handoffLabel = { reveal: 'Your secret card', vote: 'Secret vote', lastchance: 'Last chance' }[g.phase] ?? 'Secret message';
+  v.handoffLabel = { reveal: T('তোমার গোপন কার্ড', 'Your secret card'), vote: T('গোপন ভোট', 'Secret vote'), lastchance: T('শেষ সুযোগ', 'Last chance') }[g.phase] ?? T('গোপন বার্তা', 'Secret message');
   return afterVote(match, v);
 }
 
@@ -518,11 +571,28 @@ export function playerView(match, pid) {
   return afterVote(match, v);
 }
 
-// Tips for the waiting screens.
+// "Need help?": what this player can do right now (kit.withHelp shows these above the tips).
+export function help(v) {
+  const now = [];
+  if (!v?.card) return now;
+  const faker = v.card.role === 'faker';
+  if (v.phase === 'reveal') now.push(T('কার্ডটা চেপে ধরে দেখো, তারপর “তৈরি” চাপো।', 'Press and hold your card to see it, then tap Ready.'));
+  if (v.phase === 'clues' && v.isAlive) {
+    now.push(faker ? T('আগে অন্যদের সূত্র শোনো। বিষয়ের সাথে মেলে এমন সাধারণ সূত্র দাও।', 'Listen to the first clues. Give a safe clue that fits the category.')
+      : T('এমন সূত্র দাও যাতে দল বোঝে তুমি জানো, কিন্তু ভানকারী শব্দটা ধরতে না পারে।', 'Give a clue that proves you know, but doesn’t hand the word to a Faker.'));
+    if (v.canDare) now.push(T('আটকে গেছ? চ্যালেঞ্জ নাও: পূরণ করলে গোপন সূত্র পাবে।', 'Stuck? Take a dare: finish it and you get a secret hint.'));
+    if (v.canScan) now.push(T('তুমি গোয়েন্দা: একজনকে তল্লাশি করে দেখো তার শব্দ মেলে কি না।', 'You’re the Detective: scan someone to see if their word matches.'));
+  }
+  if (v.phase === 'vote' && v.isAlive) now.push(T('নিশ্চিত না হলে “বাদ দাও” ভোট দাও। দলের কাউকে বাদ দিলে ভানকারীর লাভ।', 'Not sure? Vote Skip. Throwing out the crew helps the Fakers.'));
+  if (!v.isAlive && v.phase !== 'over') now.push(T('তুমি এখন ভূত: শব্দ নিয়ে কথা নয়। কে ভানকারী, তার ওপর বাজি ধরো।', 'You’re a ghost: no talking about the word. Bet on who the Faker is.'));
+  return now;
+}
+
+// Tips for the waiting screens and the "Need help?" panel.
 export const tips = [
-  'Give a clue that proves you know the word, but not so exact that a Faker learns it.',
-  'Fakers: listen to the first few clues before you give yours.',
-  'A Mirage Faker doesn’t know they’re a Faker. Watch for the clue that’s almost right.',
-  'When in doubt, vote Skip. Throwing out the crew helps the Fakers.',
-  'A caught Faker can still win by guessing the word. Don’t say it out loud!',
+  T('এমন সূত্র দাও যা প্রমাণ করে তুমি শব্দটা জানো, কিন্তু এত স্পষ্ট নয় যে ভানকারী শিখে ফেলে।', 'Give a clue that proves you know the word, but not so exact that a Faker learns it.'),
+  T('ভানকারী: নিজের সূত্র দেওয়ার আগে প্রথম কয়েকটা সূত্র মন দিয়ে শোনো।', 'Fakers: listen to the first few clues before you give yours.'),
+  T('যে ভানকারী জানে না, সে নিজেকে দলের লোক ভাবে। প্রায় ঠিক কিন্তু একটু বেঁকা সূত্রে চোখ রাখো।', 'A Faker who doesn’t know thinks they’re crew. Watch for the clue that’s almost right.'),
+  T('সন্দেহ থাকলে “বাদ দাও” ভোট দাও। দলের কাউকে বাদ দিলে ভানকারীর লাভ।', 'When in doubt, vote Skip. Throwing out the crew helps the Fakers.'),
+  T('ধরা পড়া ভানকারীও শব্দটা ঠিক বলে জিততে পারে। শব্দটা জোরে বলে ফেলো না!', 'A caught Faker can still win by guessing the word. Don’t say it out loud!'),
 ];

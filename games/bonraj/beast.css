@@ -48,3 +48,50 @@ button.beast { min-height: 0; cursor: pointer; align-items: stretch; justify-con
 .matchup { position: absolute; top: 6px; right: 6px; padding: 2px 8px; border-radius: 99px; font: 800 12px var(--body); letter-spacing: .04em; pointer-events: none; }
 .matchup.up { background: #1f7a4a; color: #eafff2; }
 .matchup.down { background: #8a2430; color: #ffe8ea; }
+
+/* No scrolling on a phone: compact cards (name, stats) in tight grids; the full
+   card with its special shows once, for the beast you're looking at. */
+.beast.compact { padding: 8px 10px; gap: 4px; }
+.beast.compact .beast-icon { font-size: 22px; }
+.beast.compact .beast-name { font-size: 20px; }
+.grid.beasts.pool, .grid.beasts.team-strip { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.bj-pick { display: flex; flex-direction: column; gap: 8px; }
+.bj-pick .beast { padding: 10px 12px; }
+.grid.moves { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.grid.moves .pick { min-height: 56px; padding: 8px; }
+.grid.moves .pick small { font-size: 13px; }
+@media (min-aspect-ratio: 5/4) {
+  main.bj-draft { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); column-gap: 18px; align-content: start; max-width: 1200px; }
+  main.bj-draft > * { grid-column: 1 / -1; }
+  main.bj-draft > .pool { grid-column: 1; grid-row: span 2; }
+  main.bj-draft > .bj-pick { grid-column: 2; align-self: start; }
+  main.bj-draft > .optional { grid-column: 2; }
+}
+/* A phone on its side: one-line beast cards (icon, name, stats). */
+@media (max-height: 540px) and (orientation: landscape) {
+  main.bj-draft h2 { font-size: 26px; margin: 0; }
+  .grid.beasts.pool { gap: 6px; }
+  .pool .beast.compact { flex-direction: row; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 8px; min-height: 44px; }
+  .pool .beast.compact .beast-name { font-size: 17px; }
+  .pool .beast.compact .beast-icon { font-size: 18px; }
+  .pool .beast.compact .beast-stats { font-size: 12px; white-space: nowrap; }
+  .bj-pick .beast { padding: 6px 10px; gap: 4px; }
+}
+.grid.beasts.pool, .grid.beasts.team-strip { align-content: start; }
+@media (max-height: 540px) and (orientation: landscape) {
+  .pool .beast.compact .beast-top { flex: 1 1 auto; min-width: 0; }
+  .pool .beast.compact .beast-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .grid.beasts.pool { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+  .pool .beast.compact { flex-direction: column; align-items: stretch; justify-content: center; gap: 0; padding: 4px 8px; }
+  .pool .beast.compact .beast-top { gap: 4px; }
+}
+/* The draft on the table / TV: all fifteen beasts with their specials, smaller. */
+.grid.beasts.board { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 8px; }
+.board .beast { padding: 8px 10px; gap: 4px; }
+.board .beast-name { font-size: 21px; }
+.board .beast-icon { font-size: 22px; }
+.board .beast-sp { font-size: 13px; line-height: 1.3; }
+.board-teams { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px; }
+.board-teams .team { padding: 6px 10px; font-size: 15px; }

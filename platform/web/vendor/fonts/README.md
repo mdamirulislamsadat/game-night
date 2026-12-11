@@ -11,3 +11,4 @@ Stored here so every game works with no internet. All are under the SIL Open Fon
 | DotGothic16.woff2 | DotGothic16 (latin only) | Retro captions, subtitles and card text |
 | PressStart2P.woff2 | Press Start 2P (latin) | 8-bit names, numbers and short labels |
 | HindSiliguri-500.woff2, HindSiliguri-700.woff2 | Hind Siliguri (Bengali script) | Bangla text |
+| NotoSansBengali-digits-500.woff2, NotoSansBengali-digits-700.woff2 | Noto Sans Bengali, the ten Bangla digits only | Bangla numbers (Hind Siliguri's ১ looks cut off) |

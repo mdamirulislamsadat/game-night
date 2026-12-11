@@ -70,21 +70,9 @@ main.nj.wide { max-width: 1240px; }
 .nj-log li.cyclone { border-left: 3px solid #b48cff; }
 .nj-log li.win { border-left: 3px solid var(--amber); }
 
-/* Phones on their side: the two seas side by side, squares sized to the height. */
-@media (max-height: 540px) and (orientation: landscape) {
-  .nj-player .nj-grid, .nj .nj-seas .nj-grid { max-width: min(560px, calc(100dvh - 40px)); }
-}
-
 /* The heading keeps the language button beside it. */
 .nj-top { flex-wrap: nowrap; }
 .nj-top > div:first-child { flex: 1 1 auto; min-width: 0; }
-/* Phones on their side and tablets across: enemy sea and your fleet side by side. */
-@media (orientation: landscape) and (min-width: 700px) {
-  main.nj-player { max-width: 1100px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: start; column-gap: 16px; }
-  main.nj-player > :not(.nj-sea) { grid-column: 1 / -1; }
-  main.nj-player > .nj-sea .nj-grid { max-width: min(520px, calc(100dvh - 60px)); }
-}
-
 /* Ships drawn as ships: a rounded stern, deck squares with a hatch, a pointed bow.
    Across ships point right, down ships point down. Wrecks keep the shape in red-black. */
 .nj .cell.ship.own { background: linear-gradient(#d9dfe6, #9aa6b3); }
@@ -97,3 +85,65 @@ main.nj.wide { max-width: 1240px; }
 .nj .cell.ship.down.deck, .nj .cell.ship.down.bow, .nj .cell.ship.down.stern { margin: -2px 0; }
 .nj .cell.ship.sunk { background: linear-gradient(#5a2a24, #1a1212); box-shadow: none; }
 .nj .cell.ship.own.hit { background: radial-gradient(circle, #ffd36b 0 18%, #ff6a2a 45%, #8a96a3 85%); }
+
+/* Your own screen wears your fleet's colour, so nobody mixes up the sides. */
+body[data-tint="team-0"] {
+  --bg: #1a0907; --panel: #2b110e; --panel-2: #3b1813; --line: #5c241b;
+  --accent: #ff6a55; --accent-deep: #3a0f0a; --glow: rgba(255, 106, 85, .3); --on-accent: #1a0503;
+  --sky: radial-gradient(120% 60% at 50% -12%, #5a1a12 0%, var(--bg) 62%);
+}
+body[data-tint="team-1"] {
+  --bg: #050f22; --panel: #0a1c38; --panel-2: #102a52; --line: #1d4373;
+  --accent: #4fa8ff; --accent-deep: #0a2348; --glow: rgba(79, 168, 255, .3); --on-accent: #02101f;
+  --sky: radial-gradient(120% 60% at 50% -12%, #123d7a 0%, var(--bg) 62%);
+}
+
+/* Hiding your fleet: the ship's silhouette follows your finger. Dragging on the
+   sea moves the ship, not the page. */
+.nj-place { touch-action: none; user-select: none; -webkit-user-select: none; }
+.nj .cell.shade { background: rgba(236, 244, 250, .42); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .85); }
+.nj .cell.own.shade { background: linear-gradient(rgba(236, 244, 250, .75), rgba(160, 175, 190, .75)); }
+.nj .cell.shade.bad { background: rgba(255, 74, 54, .42); box-shadow: inset 0 0 0 2px #ff6a55; }
+
+/* No scrolling: the seas take the space the screen leaves and stay square.
+   Portrait: one above the other. Wider than tall: side by side. */
+main.nj.fill { max-width: 1400px; }
+.nj-box { flex: 1 1 0; }
+.nj-grid.fill-fixed { max-width: none; flex: none; }
+main.nj.fill .nj-seas, main.nj.fill .nj-pair { flex: 1 1 0; min-height: 40dvh; display: flex; flex-direction: column; gap: 10px; }
+main.nj.fill .nj-side { flex: 1 1 0; min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+main.nj.fill .nj-sea { flex: 1 1 0; min-height: 0; min-width: 0; }
+main.nj.fill .nj-pair .nj-sea.aim { flex-grow: 2; }
+main.nj.fill .nj-fleet { padding: 4px 10px; }
+@media (min-aspect-ratio: 1/1) {
+  main.nj.fill .nj-seas, main.nj.fill .nj-pair { flex-direction: row; }
+  main.nj.fill .nj-pair .nj-sea.aim { flex-grow: 1.6; }
+}
+.nj-weather, .nj-last { padding: 6px 12px; }
+
+/* Hiding the fleet: controls above and below the sea on a phone; the sea on the
+   left and the controls on the right when the screen is wider than tall. */
+.nj-placing { flex: 1 1 0; min-height: 0; display: grid; gap: 10px; grid-template: 'top' auto 'sea' minmax(0, 1fr) 'bot' auto / minmax(0, 1fr); }
+.nj-ctl-top { grid-area: top; display: flex; flex-direction: column; gap: 8px; }
+.nj-place-sea { grid-area: sea; min-height: 0; }
+.nj-ctl-bot { grid-area: bot; display: flex; flex-direction: column; gap: 8px; }
+.nj-ctl-top p { margin: 0; }
+.nj-quick .pick { min-height: 48px; }
+@media (min-aspect-ratio: 5/4) {
+  .nj-placing { grid-template: 'sea top' auto 'sea bot' minmax(0, 1fr) / minmax(0, 1.3fr) minmax(0, 1fr); }
+  .nj-ctl-bot { justify-content: flex-start; }
+}
+/* Upright: your fleet's map keeps enough height to read. */
+main.nj.fill .nj-pair .nj-sea.aim { flex-grow: 1.2; }
+@media (min-aspect-ratio: 1/1) { main.nj.fill .nj-pair .nj-sea.aim { flex-grow: 1.6; } }
+/* A phone on its side: the sea you aim at down the left, everything else on the right. */
+@media (max-height: 540px) and (orientation: landscape) {
+  main.nj-player.fill:not(.placing) { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr); column-gap: 14px; row-gap: 6px; }
+  main.nj-player.fill:not(.placing) > * { grid-column: 2; }
+  main.nj-player.fill:not(.placing) > .nj-pair { display: contents; }
+  main.nj-player.fill:not(.placing) .nj-pair > .nj-sea.aim { grid-column: 1; grid-row: 1 / -1; }
+  main.nj-player.fill:not(.placing) .nj-pair > .nj-sea.map { grid-column: 2; grid-row: 4; }
+  main.nj-player.fill:not(.placing) .nj-top h2 { font-size: 22px; }
+  main.nj-player.fill:not(.placing) .nj-weather { font-size: 14px; }
+  main.nj-player.fill:not(.placing) .nj-last { font-size: 16px; }
+}

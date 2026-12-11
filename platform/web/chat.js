@@ -7,6 +7,7 @@
 // drawer disappears: nothing is revealed, nothing carries into the next game.
 import { h, sfx } from './kit.js';
 import { vibrate } from './fx.js';
+import { L, tr } from './i18n.js';
 
 export const CHAT_MAX = 240;
 
@@ -36,7 +37,7 @@ export function createChatOverlay(onSend) {
     if (text == null) input.value = '';
   };
   input.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
-  const sendRow = h('div', { class: 'chat-send' }, input, h('button', { class: 'primary', type: 'button', onclick: () => send() }, 'Send'));
+  const sendRow = h('div', { class: 'chat-send' }, input, h('button', { class: 'primary', type: 'button', onclick: () => send() }, L('Send', 'পাঠাও')));
 
   function toggle(state) {
     open = state;
@@ -59,25 +60,26 @@ export function createChatOverlay(onSend) {
     if (!open) return;
     const ch = channels.find(c => c.id === active);
     if (!ch) return;
+    const label = tr(ch.label);
     const list = h('div', { class: 'chat-list', role: 'log' },
       ch.messages.length
         ? ch.messages.map(m => h('div', { class: `chat-msg${m.from === me ? ' mine' : ''}` },
           h('span', { class: 'chat-who' }, m.name), h('span', { class: 'chat-text' }, m.text)))
         : h('p', { class: 'hint center-text' }, ch.tone === 'ghost'
-          ? 'Only the dead can read this. Nobody has said anything yet.'
-          : `Only the ${ch.label} can read this. Nobody has said anything yet.`));
-    input.placeholder = `Message ${ch.label}…`;
-    input.setAttribute('aria-label', `Message ${ch.label}`);
+          ? L('Only the dead can read this. Nobody has said anything yet.', 'শুধু মৃতরা এটা পড়তে পারে। এখনো কেউ কিছু বলেনি।')
+          : L(`Only the ${label} can read this. Nobody has said anything yet.`, `শুধু ${label} এটা পড়তে পারে। এখনো কেউ কিছু বলেনি।`)));
+    input.placeholder = L(`Message ${label}…`, `${label}-কে লেখো…`);
+    input.setAttribute('aria-label', `Message ${label}`);
     const hadFocus = document.activeElement === input;
     panel.replaceChildren(
       h('div', { class: 'chat-head' },
         h('div', { class: 'chat-tabs', role: 'tablist' }, channels.map(c => h('button', {
           type: 'button', role: 'tab', class: `chat-tab ${c.tone ?? ''}${c.id === ch.id ? ' on' : ''}`, 'aria-selected': String(c.id === ch.id),
           onclick: () => { if (c.id !== active) input.value = ''; active = c.id; markSeen(); draw(); },
-        }, c.label, unread(c) > 0 && c.id !== ch.id && h('span', { class: 'chat-badge' }, String(unread(c)))))),
+        }, tr(c.label), unread(c) > 0 && c.id !== ch.id && h('span', { class: 'chat-badge' }, String(unread(c)))))),
         h('button', { class: 'chat-close', type: 'button', 'aria-label': 'Close chat', onclick: () => toggle(false) }, '×')),
       list,
-      ch.quick?.length > 0 && h('div', { class: 'chat-quick' }, ch.quick.map(q => h('button', { type: 'button', class: 'chip-btn', onclick: () => send(q) }, q))),
+      ch.quick?.length > 0 && h('div', { class: 'chat-quick' }, ch.quick.map(q => h('button', { type: 'button', class: 'chip-btn', onclick: () => send(tr(q)) }, tr(q)))),
       sendRow);
     list.scrollTop = list.scrollHeight;
     if (hadFocus) input.focus();

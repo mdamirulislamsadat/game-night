@@ -60,10 +60,12 @@ mapfile -t CLASSES < <(find "$B/classes" -name '*.class')
 "$BT/d8.bat" --release --min-api 24 --lib "$JAR" --output "$B/dex" "${CLASSES[@]}"
 
 echo "5/6 Packaging..."
+# Plain "python" can be the Microsoft Store stub that runs nothing; then use the py launcher.
+PY=python; "$PY" -c "" 2>/dev/null || PY=py
 # Rewrite the zip from scratch with the code added. Appending to aapt2's zip
 # leaves headers zipalign flags as mismatched, which newer Androids may reject.
 # Each entry keeps its compression, so resources.arsc stays stored, as required.
-python -I -c "
+"$PY" -I -c "
 import sys, zipfile
 src, dex, out = sys.argv[1:]
 with zipfile.ZipFile(src) as zin, zipfile.ZipFile(out, 'w') as zout:

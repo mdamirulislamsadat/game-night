@@ -6,6 +6,9 @@
 /* Bangla: any text in Bangla falls back to Hind Siliguri (vendored, works offline). */
 @font-face { font-family: 'Hind Siliguri'; src: url('vendor/fonts/HindSiliguri-500.woff2') format('woff2'); font-weight: 400 600; font-display: swap; }
 @font-face { font-family: 'Hind Siliguri'; src: url('vendor/fonts/HindSiliguri-700.woff2') format('woff2'); font-weight: 700 900; font-display: swap; }
+/* Hind Siliguri draws the digit ১ as a tiny hook that looks cut off; Bangla digits come from Noto Sans Bengali (OFL, digits only). */
+@font-face { font-family: 'Hind Siliguri'; src: url('vendor/fonts/NotoSansBengali-digits-500.woff2') format('woff2'); font-weight: 400 600; unicode-range: U+09E6-09EF; font-display: swap; }
+@font-face { font-family: 'Hind Siliguri'; src: url('vendor/fonts/NotoSansBengali-digits-700.woff2') format('woff2'); font-weight: 700 900; unicode-range: U+09E6-09EF; font-display: swap; }
 
 :root {
   --bg: #0c0b0e;
@@ -447,8 +450,8 @@ body.tv::before {
 .me-join input { flex: 1 1 160px; min-width: 0; }
 
 /* Ten-foot type: a big TV gets everything bigger. */
-@media (min-width: 1600px) { body.tv #app { zoom: 1.3; } }
-@media (min-width: 2400px) { body.tv #app { zoom: 1.8; } }
+@media (min-width: 1600px) { body.tv { --tvzoom: 1.3; } }
+@media (min-width: 2400px) { body.tv { --tvzoom: 1.8; } }
 
 /* Night cover: when eyes close, the TV room goes dark but a candle stays lit. */
 .night-cover {
@@ -588,3 +591,98 @@ body.narrating .subtitle::before {
   -webkit-mask: linear-gradient(#000 0 0); animation: wave 0.9s ease-in-out infinite alternate; transform-origin: center;
 }
 @keyframes wave { 0% { transform: scaleY(.35); } 50% { transform: scaleY(1); } 100% { transform: scaleY(.55); } }
+
+/* The in-game menu (gamemenu.js): a corner button on the device that runs the game. */
+.gm-fab {
+  position: fixed; left: max(12px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom)); z-index: 9;
+  width: 52px; height: 52px; min-height: 52px; padding: 0; border-radius: 50%; font-size: 24px; line-height: 1;
+  background: var(--panel); border: 1px solid var(--line); color: var(--ink, #fff); box-shadow: 0 6px 18px rgba(0, 0, 0, .35);
+}
+body.has-gm #app { padding-bottom: 64px; }
+.gm-card { gap: 10px; }
+.gm-card button { width: 100%; }
+.gm-card .gm-players { width: 100%; }
+.gm-paused { gap: 14px; }
+.gm-paused .gm-icon { font-size: clamp(64px, 16vw, 120px); line-height: 1; opacity: .9; }
+
+/* Game screens fit the window and never scroll (kit.js fitScreen). The screen is
+   one window-tall column; --fit scales it down when its content is taller. */
+#app { zoom: calc(var(--tvzoom, 1) * var(--fit, 1)); }
+body.fit #app { display: flex; flex-direction: column; min-height: calc(100dvh / (var(--tvzoom, 1) * var(--fit, 1))); }
+body.fit #app > main { min-height: 0; flex: 1 0 auto; width: 100%; }
+/* Fitting, step 1: extras go when space is tight. Step 2: wide screens flow into two columns. */
+body.fit-trim #app .optional { display: none !important; }
+#app > main.fit-cols { display: block; column-count: 2; column-gap: 28px; max-width: min(1400px, 100%); }
+#app > main.fit-cols > * { break-inside: avoid; margin: 0 0 14px; }
+/* A secret card never takes more than about half the window's height. */
+.hold-card { width: min(100%, 360px, 36dvh); }
+/* A panel over the screen (settings): it scrolls inside; the screen under it never does. */
+.sheet { display: flex; flex-direction: column; gap: 14px; width: min(640px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto;
+  padding: 20px; border-radius: 22px; background: var(--bg); border: 1px solid var(--line); text-align: left; }
+.sheet h2 { margin: 0; }
+
+/* Compact shared pieces, so screens fit without scrolling (all games). */
+main { gap: 14px; padding-bottom: max(20px, env(safe-area-inset-bottom)); }
+.order { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.order li { padding: 8px 12px; font-size: 18px; min-width: 0; overflow-wrap: anywhere; }
+.split .order { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.split .order li { font-size: 26px; padding: 10px 14px; }
+.scores, .roles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.scores li, .roles li { padding: 8px 12px; font-size: 17px; }
+.hold-card.small { height: 120px; }
+.timer { padding: 10px 16px 14px; }
+.t-num { font-size: clamp(48px, 11vw, 110px); }
+.help-fab { margin: 6px auto 0; }
+/* The table screen on a phone: phone-sized type, not TV-sized. */
+@media (max-width: 700px) {
+  .split .twist-name, .serif .split .twist-name { font-size: 28px; }
+  .split .twist-rule { font-size: 17px; }
+  .split .t-num, .serif .split .t-num { font-size: clamp(48px, 11vw, 110px); }
+  .split .order { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .split .order li { font-size: 18px; padding: 8px 12px; }
+  .split .order li::before { font-size: 22px; width: 22px; }
+  .twist { padding: 10px 14px; }
+}
+/* A phone on its side: the secret card is wide and short. */
+@media (max-height: 540px) and (orientation: landscape) {
+  .hold-card { width: min(100%, 460px); height: 52vh; }
+  .hold-card.small { height: 96px; }
+}
+/* "Fill" screens: exactly one window tall; a .fill-grow box takes the space the
+   other parts leave, and a fillGrid inside it sizes its cards to fit. */
+body.fit #app > main.fill { flex: 1 1 0; }
+main.fill .fill-grow { flex: 1 1 0; min-height: 36dvh; display: flex; flex-direction: column; min-width: 0; }
+main.fill .fill-grid { flex: 1 1 0; min-height: 0; overflow: hidden; align-content: center; justify-content: center; }
+/* A box that a fillGrid board (fixed columns) is sized into and centred in. */
+.fill-box { display: flex; align-items: center; justify-content: center; min-height: 0; min-width: 0; overflow: hidden; }
+/* Who was who and the scores in one list (kit.js resultList). */
+.results li { padding: 7px 12px; font-size: 17px; }
+.results .r-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.results .pts { min-width: 3.2em; text-align: right; font-weight: 800; }
+.results .pts em { font-style: normal; color: var(--green); font-size: 14px; }
+/* On a fitted screen, Need help? sits in the bottom strip beside the corner
+   buttons (menu, TABLE, chat) instead of taking a row of its own. */
+body.fit.has-help #app { padding-bottom: 64px; }
+body.fit .help-fab { position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); margin: 0; z-index: 8; background: var(--bg, #000); }
+/* Two-column screens: lists go single-file so names don't wrap in half a column,
+   and a long list may continue in the next column. */
+#app > main.fit-cols :is(.roles, .scores, .results) { display: flex; flex-direction: column; }
+#app > main.fit-cols > :is(ul, ol) { break-inside: auto; }
+#app > main.fit-cols > :is(ul, ol) > li { break-inside: avoid; }
+/* A phone on its side (390px tall): the shared pieces come down a size. */
+@media (max-height: 540px) and (orientation: landscape) {
+  main { gap: 10px; padding-top: max(8px, env(safe-area-inset-top)); }
+  h2 { font-size: clamp(26px, 8vh, 36px); }
+  h3 { font-size: 19px; margin-top: 2px; }
+  .outcome { padding: 10px 14px; }
+  .outcome h1 { font-size: clamp(34px, 11vh, 56px); }
+  .you { font-size: 30px; padding: 4px; }
+  .dare { padding: 10px 14px; gap: 6px; }
+  .dare-text { font-size: 20px; }
+  .role-tag { font-size: 26px; }
+  .pick { min-height: 52px; font-size: 18px; padding: 6px 8px; }
+  .grid { gap: 8px; }
+  .results li, .scores li, .roles li { padding: 5px 10px; font-size: 16px; }
+  .results .r-name small { display: none; }
+  .big-line { font-size: 18px; }
+}

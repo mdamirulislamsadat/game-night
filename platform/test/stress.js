@@ -6,11 +6,11 @@
 //
 //   npm run stress
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
 import { readdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { checkChannels } from './chat-rules.js';
+import { startRelay } from './server.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const report = {};
@@ -21,7 +21,7 @@ const report = {};
 async function relayLoad() {
   const PORT = 3600 + Math.floor(Math.random() * 100);
   const BASE = `http://127.0.0.1:${PORT}`;
-  const server = spawn(process.execPath, [path.join(ROOT, 'platform/server/relay.js')], { env: { ...process.env, PORT: String(PORT), NO_BEACON: '1' }, stdio: 'ignore' });
+  const server = startRelay(PORT); // stops with this test, however it ends
   const post = (p, body, text) => fetch(BASE + p, { method: 'POST', headers: { 'Content-Type': text ? 'text/plain' : 'application/json' }, body: text ? body : JSON.stringify(body ?? {}) }).then(r => r.json().then(j => ({ status: r.status, ...j })));
   function listen(p, onData) {
     const ctrl = new AbortController();

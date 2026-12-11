@@ -13,7 +13,7 @@ async function home() {
   try { info = await R.info(); } catch { /* opened as a plain file, no server */ }
   const rooms = h('div', { class: 'rooms' });
 
-  mount(h('main', { class: 'menu launcher' },
+  mount(h('main', { class: 'menu launcher scrolls' }, // a list of games, like a menu: it may scroll
     h('div', { class: 'menu-head' },
       h('h1', { class: 'logo' }, 'GAME NIGHT'),
       h('p', { class: 'tagline' }, 'Party games for family and friends. One phone, or everyone’s.')),

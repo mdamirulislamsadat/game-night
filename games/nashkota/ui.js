@@ -1,6 +1,6 @@
 // NASHKOTA screens: the ship's console on the shared screen, and each player's
 // hand of power cards (plus kill, shield or monitor choices) on their phone.
-import { h, holdCard, card, pickGrid, progress, scoreboard, timer, mount, signature } from '../../platform/web/kit.js';
+import { h, holdCard, card, pickGrid, progress, resultList, timer, mount, signature } from '../../platform/web/kit.js';
 import { SCORE, SYSTEMS } from './game.js';
 
 const ROLE = {
@@ -64,11 +64,8 @@ function overBlock(v, nameOf) {
   const crew = v.result.winner === 'crew';
   return [
     h('div', { class: `outcome ${crew ? 'crew' : 'faker'}` }, h('h1', {}, crew ? 'Crew wins' : 'Saboteurs win'), h('p', {}, v.result.reason)),
-    h('h3', {}, 'Who was who'),
-    h('ul', { class: 'roles' }, v.players.map(p => h('li', { class: v.alive.includes(p.id) ? '' : 'out' },
-      h('span', {}, p.name, !v.alive.includes(p.id) && h('small', { class: 'dim' }, ' · dead')), pill(v.roles[p.id])))),
-    h('h3', {}, 'Scores'),
-    scoreboard(v.players, v.gains),
+    h('h3', {}, 'Who was who · Scores'),
+    resultList(v.players, { role: id => pill(v.roles[id]), sub: id => (v.alive.includes(id) ? null : 'dead'), out: id => !v.alive.includes(id), gains: v.gains }),
   ];
 }
 

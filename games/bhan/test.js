@@ -13,9 +13,13 @@ function seeded(seed) {
 }
 
 for (const pack of PACKS) {
-  const words = pack.pairs.flat();
-  assert.equal(new Set(words).size, words.length, `duplicate word in ${pack.name}`);
-  assert.ok(words.length >= 8, `${pack.name} needs 8+ words for the last-chance list`);
+  for (const lang of ['en', 'bn']) {
+    const words = pack.pairs.flat().map(w => w[lang]);
+    assert.ok(words.every(Boolean), `a word in ${pack.name.en} has no ${lang}`);
+    assert.equal(new Set(words).size, words.length, `duplicate ${lang} word in ${pack.name.en}`);
+    assert.ok(words.length >= 8, `${pack.name.en} needs 8+ words for the last-chance list`);
+  }
+  for (const f of pack.families) assert.ok(f.length >= 8, `a family in ${pack.name.en} has fewer than 8 words`);
 }
 
 assert.deepEqual([3, 4, 5, 6, 8, 9, 12].map(n => T.fakerCount(n, 'auto')), [1, 1, 1, 2, 2, 3, 3]);
@@ -39,6 +43,22 @@ assert.equal(T.fakerCount(3, 3), 1, 'never more Fakers than half minus one');
   assert.ok(repeats <= 2, `same Faker twice in a row ${repeats} times`);
 }
 
+// Hints read naturally in both languages: a Bangla "letter" is a whole grapheme.
+{
+  const m = T.newMatch(['a', 'b', 'c'].map(id => ({ id, name: id })), { ...T.defaultOptions(), mode: 'blind', dares: true });
+  const rng = seeded(3);
+  T.startGame(m, { rng });
+  const g = m.game;
+  g.word = { en: 'Fuchka', bn: 'ফুচকা' };
+  const faker = Object.keys(g.roles).find(id => g.roles[id] === 'blind');
+  for (const id of g.alive) T.act(m, id, { type: 'seen' }, { now: 1, rng });
+  g.inbox[faker] = [];
+  for (let i = 0; i < 3; i++) { T.act(m, faker, { type: 'dare' }, { now: 2, rng }); T.hostAct(m, { type: 'dareDone' }, { now: 3, rng }); }
+  const hints = g.inbox[faker].map(x => x.text);
+  assert.ok(hints[0].bn.includes('“ফু”') && hints[0].en.includes('“F”'), JSON.stringify(hints[0]));
+  assert.ok(hints[1].bn.includes('“কা”') && hints[1].en.includes('“a”'), JSON.stringify(hints[1]));
+}
+
 const outcomes = { crew: 0, fakers: 0 };
 let steals = 0;
 let skips = 0;
@@ -57,7 +77,7 @@ for (let seed = 1; seed <= 400; seed++) {
 
   // Secrets stay secret on the shared screen and on crew phones.
   const pub = JSON.stringify(T.publicView(m));
-  assert.ok(!pub.includes(`"${g.word}"`) && !pub.includes('"roles"'), 'public view leaked');
+  assert.ok(!pub.includes(`"${g.word.en}"`) && !pub.includes(`"${g.word.bn}"`) && !pub.includes('"roles"'), 'public view leaked');
   for (const id of ids) {
     const card = T.playerView(m, id).card;
     if (g.roles[id] === 'blind') assert.equal(card.word, null);
@@ -65,6 +85,8 @@ for (let seed = 1; seed <= 400; seed++) {
     else assert.equal(card.word, g.word);
   }
 
+  // Every text on the cards comes in both languages.
+  for (const id of ids) { const cd = T.playerView(m, id).card; assert.ok(cd.note.bn && cd.note.en && cd.category.bn); }
   for (const id of ids) T.act(m, id, { type: 'seen' }, c());
   assert.equal(g.phase, 'clues');
   assert.ok(g.roles[g.order[0]] !== 'blind', 'blind Faker never opens the round');
@@ -97,9 +119,14 @@ for (let seed = 1; seed <= 400; seed++) {
       for (const dead of ids.filter(x => !g.alive.includes(x))) T.act(m, dead, { type: 'bet', target: g.alive[0] }, c());
     }
     if (g.phase === 'lastchance') {
+      // The list is the word's own family: the look-alike is always there.
+      assert.equal(g.choices.length, 8);
+      assert.ok(g.choices.includes(g.word) && g.choices.includes(g.decoy));
+      const fam = PACKS.find(p => p.id === g.packId).families[g.family];
+      assert.ok(g.choices.every(w => fam.includes(w)), 'a word from outside the family');
       const right = rng() < 0.25;
       if (right) steals++;
-      T.act(m, g.guesser, { type: 'guess', word: right ? g.word : g.choices.find(w => w !== g.word) }, c());
+      T.act(m, g.guesser, { type: 'guess', word: right ? g.word.en : g.choices.find(w => w.en !== g.word.en).en }, c());
     }
     if (g.phase === 'out') {
       if (!g.lastOut.length) skips++;
@@ -108,10 +135,12 @@ for (let seed = 1; seed <= 400; seed++) {
   }
 
   chats();
+  for (const msgs of Object.values(g.inbox)) for (const msg of msgs) assert.ok(msg.text.bn && msg.text.en && msg.label.bn, 'a message without Bangla');
+  if (g.result.loserDare) assert.ok(g.result.loserDare.bn && g.result.loserDare.en, 'a dare without Bangla');
   outcomes[g.result.winner]++;
   const left = g.alive.filter(id => fakers.includes(id)).length;
   if (g.result.winner === 'crew') assert.equal(left, 0, 'crew only wins when every Faker is out');
-  else assert.ok(left >= g.alive.length - left || g.guessNote?.includes('Correct'), 'Fakers win by parity or a steal');
+  else assert.ok(left >= g.alive.length - left || g.stolen, 'Fakers win by parity or a steal');
   const total = m.players.reduce((t, p) => t + p.score, 0);
   assert.equal(total, Object.values(g.gains).reduce((t, x) => t + x, 0), 'scores match this game’s gains');
 }

@@ -14,6 +14,7 @@ import { say, narrator, busy as narrating, whenQuiet } from './narrator.js';
 import { sfx, ambience, vibrate, nightSounds } from './fx.js';
 import { createChatOverlay, CHAT_MAX } from './chat.js';
 import { L, lang, setLang } from './i18n.js';
+import { openGameMenu, closeGameMenu, menuButton, pausedScreen } from './gamemenu.js';
 
 const { h } = K;
 let G = null; // game rules module
@@ -27,18 +28,34 @@ export function boot(game, ui) {
   if (game.meta.serif) document.body.classList.add('serif');
   if (game.meta.bangla) document.body.classList.add('bangla');
   K.setTips(game.tips, Boolean(game.ownHelp));
+  PAUSE = { at: null, total: 0, ...K.store.get(key('pause'), {}) };
+  K.setClockOffset(gameNow() - Date.now());
   addEventListener('gn-lang', redraw);
   addEventListener('hashchange', route);
   addEventListener('keydown', onKey);
   route();
 }
 
-const ctx = () => ({ now: Date.now(), rng: random });
+// The game clock. Pausing stops it: timers, bots and countdowns all wait, and
+// deadlines set before the pause still have their full time left after it.
+let PAUSE = { at: null, total: 0 };
+const gameNow = () => (PAUSE.at ?? Date.now()) - PAUSE.total;
+const paused = () => PAUSE.at != null;
+function setPaused(on) {
+  if (on === paused()) return;
+  if (on) PAUSE.at = Date.now();
+  else { PAUSE.total += Date.now() - PAUSE.at; PAUSE.at = null; }
+  K.store.set(key('pause'), PAUSE);
+  K.setClockOffset(gameNow() - Date.now()); // this device's own timers read the game clock
+}
+const ctx = () => ({ now: gameNow(), rng: random });
 const key = k => `${G.meta.id}.${k}`;
 const center = (...kids) => h('main', { class: 'center' }, ...kids);
 const backBtn = (label, to = '') => h('button', { class: 'back', type: 'button', onclick: () => K.go(to) }, label ?? L('← Back', '← ফিরে যাও'));
 
 function route() {
+  closeGameMenu();
+  closePanel();
   stopPass();
   stopHost();
   stopPlay();
@@ -47,7 +64,7 @@ function route() {
   T.nightCover(false);
   document.body.classList.remove('tv');
   const r = location.hash.replace(/^#\/?/, '').toLowerCase();
-  ({ pass: passSetup, host: hostChoose, tv: () => hostMode('tv'), hostplay: () => hostMode('play'), play: playMode, rules: rulesScreen }[r] ?? landing)();
+  ({ pass: passSetup, host: hostChoose, tv: () => hostMode('tv'), tvpass: () => hostMode('tv', true), hostplay: () => hostMode('play'), play: () => playMode(false), shared: () => playMode(true), rules: rulesScreen }[r] ?? landing)();
 }
 
 // Buzzer key on the shared screen, same as the ESP32 button.
@@ -134,7 +151,7 @@ function rulesScreen() {
     x.id ||= `rule-${i}`;
     return h('a', { href: '#rules', onclick: e => { e.preventDefault(); x.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, x.textContent);
   }));
-  K.mount(h('main', { class: 'rules' }, h('div', { class: 'row-between' }, backBtn(), langChip()), h('h2', {}, L(`How to play ${G.meta.title}`, `${G.meta.titleBn ?? G.meta.title} কীভাবে খেলবে`)), h('p', { class: 'rule-pitch' }, L(G.meta.tagline, G.meta.taglineBn)), nav, body, K.signature()));
+  K.mount(h('main', { class: 'rules scrolls' }, h('div', { class: 'row-between' }, backBtn(), langChip()), h('h2', {}, L(`How to play ${G.meta.title}`, `${G.meta.titleBn ?? G.meta.title} কীভাবে খেলবে`)), h('p', { class: 'rule-pitch' }, L(G.meta.tagline, G.meta.taglineBn)), nav, body, K.signature()));
 }
 
 // ---------------------------------------------------------------------------
@@ -149,7 +166,7 @@ function scheduleBots(mode) {
   const M = mode === 'pass' ? P.match : H.match;
   if (!G.bot || !M || (mode === 'host' && H.lobby) || !M.players.some(p => isBot(p.id))) return;
   botTimer = setTimeout(() => {
-    if (narrating() || K.diceShowing()) return scheduleBots(mode); // let the moment land first
+    if (paused() || narrating() || K.diceShowing()) return scheduleBots(mode); // let the moment land first
     const m = mode === 'pass' ? P.match : H.match;
     if (!m || m !== M) return;
     for (const p of m.players) {
@@ -216,7 +233,7 @@ function passSetup() {
     h('input', { value: n, placeholder: `Player ${i + 1}`, maxlength: 16, 'aria-label': `Player ${i + 1} name`, oninput: e => { names[i] = e.target.value; } }),
     names.length > G.meta.minPlayers && h('button', { class: 'x', type: 'button', 'aria-label': 'Remove player', onclick: () => { names.splice(i, 1); draw(); } }, '×'))));
   draw();
-  K.mount(h('main', {},
+  K.mount(h('main', { class: 'scrolls' }, // setup lists may scroll; game screens never do
     backBtn(L('← Menu', '← মেনু')),
     h('div', { class: 'row-between' }, h('h2', {}, L('Who’s playing?', 'কে কে খেলছে?')), langChip()),
     list,
@@ -253,10 +270,11 @@ function passStart(raw, options, bots = 0) {
   P.match = G.newMatch(players, options, saved?.carry);
   P.current = null;
   P.manual = false;
+  setPaused(false);
   passCommit(G.startGame(P.match, ctx()));
   clearInterval(P.tick);
   P.tick = setInterval(() => {
-    if (!P.match) return;
+    if (!P.match || paused()) return;
     const ev = G.tick(P.match, ctx());
     if (ev) passCommit(ev);
   }, 400);
@@ -269,13 +287,15 @@ function passCommit(events) {
   K.store.set(key('pass'), { players: P.match.players, carry: P.match.carry });
   playEvents(events, 'pass');
   scheduleBots('pass');
+  const fab = menuButton(passMenu);
+  if (paused()) return K.render(() => K.mount(pausedScreen(() => { setPaused(false); passCommit([]); }, passMenu)));
   // Bots never get the device passed to them: they play by themselves.
   const pend = G.pending(P.match).filter(id => !isBot(id));
   if (P.current && !P.manual && !pend.includes(P.current)) P.current = null;
   if (!P.current && pend.length) {
     const next = pend[0];
     const label = G.publicView(P.match).handoffLabel;
-    return K.render(() => K.mount(K.handoff(pName(next), label, () => { P.current = next; P.manual = false; passCommit(); })));
+    return K.render(() => K.mount(K.handoff(pName(next), label, () => { P.current = next; P.manual = false; passCommit(); }), fab));
   }
   if (P.current) {
     const pid = P.current;
@@ -283,16 +303,54 @@ function passCommit(events) {
       mode: 'pass', me: pid, nameOf: pName, manual: P.manual,
       act: a => passCommit(G.act(P.match, pid, a, ctx())),
       done: () => { P.current = null; P.manual = false; passCommit(); },
-    }), G.help?.(G.playerView(P.match, pid)) ?? [])));
+    }), G.help?.(G.playerView(P.match, pid)) ?? []), fab));
   }
   K.render(() => K.mount(U.host(G.publicView(P.match), {
     mode: 'pass', nameOf: pName, players: P.match.players, narratorToggle,
     act: a => passCommit(G.hostAct(P.match, a, ctx())),
     actAs: (pid, a) => passCommit(G.act(P.match, pid, a, ctx())),
-    secretTurn: pid => K.render(() => K.mount(K.handoff(pName(pid), 'Secret turn', () => { P.current = pid; P.manual = true; passCommit(); }))),
+    secretTurn: pid => K.render(() => K.mount(K.handoff(pName(pid), 'Secret turn', () => { P.current = pid; P.manual = true; passCommit(); }), fab)),
     again: () => { P.current = null; passCommit(G.startGame(P.match, ctx())); },
-    lobby: () => { const m = P.match; stopPass(); P.match = null; K.store.set(key('pass'), { players: m.players, carry: m.carry }); passSetup(); },
-  })));
+    lobby: () => passEnd(passSetup),
+  }), fab));
+}
+
+// The one-device game menu: pause, remove a player, end the game.
+function passMenu() {
+  if (!P.match) return;
+  openGameMenu({
+    paused: paused(), min: G.meta.minPlayers, players: P.match.players,
+    pause: () => { setPaused(true); passCommit([]); },
+    resume: () => { setPaused(false); passCommit([]); },
+    remove: passRemove,
+    end: () => passEnd(passSetup),
+    exit: () => passEnd(() => K.go('')),
+  });
+}
+
+function passEnd(then) {
+  const m = P.match;
+  setPaused(false);
+  stopPass();
+  if (m) K.store.set(key('pass'), { players: m.players, carry: m.carry });
+  then();
+}
+
+// A player leaves mid-game: the game starts again without them, scores kept.
+function passRemove(id) {
+  const m = P.match;
+  const gone = m?.players.find(p => p.id === id);
+  if (!gone) return;
+  const players = m.players.filter(p => p.id !== id);
+  if (players.length < G.meta.minPlayers) return K.toast(L(`You need at least ${G.meta.minPlayers} players.`, `অন্তত ${G.meta.minPlayers} জন লাগবে।`));
+  if (isBot(id)) K.store.set(key('bots'), Math.max(0, K.store.get(key('bots'), 0) - 1));
+  else K.store.set(key('names'), K.store.get(key('names'), []).filter(n => n.trim().toLowerCase() !== gone.name.toLowerCase()));
+  setPaused(false);
+  P.match = G.newMatch(players.map(p => ({ id: p.id, name: p.name, score: p.score ?? 0 })), loadOptions(), m.carry);
+  P.current = null;
+  P.manual = false;
+  K.toast(L(`${gone.name} left. The game starts again.`, `${gone.name} চলে গেল। খেলা আবার শুরু।`));
+  passCommit(G.startGame(P.match, ctx()));
 }
 
 // ---------------------------------------------------------------------------
@@ -305,6 +363,7 @@ const H = {
   chat: {}, chatSeq: 0, chatRate: new Map(), // secret chat: lives only on the host, only while a game runs
   devices: {}, arrived: new Map(), rosterSeen: false, // the join wall
   bots: [], // practice bots added in the lobby
+  passPhone: false, seatsOf: {}, focus: {}, // TV + passed phone: the phone's players, and who it is showing
   stats: null, recap: null, // the end-of-game recap
   tab: 'me', drawSig: null, tableSeen: null, wasPending: false, wasOver: false, // host-plays screens
 };
@@ -317,6 +376,7 @@ function hostChoose() {
       h('h1', { class: 'logo small' }, L(G.meta.title, G.meta.titleBn)),
       h('h2', {}, L('Is this device the TV?', 'এই ডিভাইসটা কি টিভি?'))),
     big(L('Yes, it’s the TV', 'হ্যাঁ, এটা টিভি'), L('A big shared screen for the room: the board, the scores, the narrator on the speaker. Nobody plays on it.', 'পুরো ঘরের বড় পর্দা: বোর্ড, স্কোর, স্পিকারে কথক। এতে কেউ খেলবে না।'), 'tv', 'Yes, it’s the TV'),
+    big(L('TV + one phone passed around', 'টিভি + হাতে হাতে একটা ফোন'), L('This screen shows the table and plays the narrator. One phone scans the code and goes round the table, like one-device play: secrets stay on the phone.', 'এই পর্দায় টেবিল আর কথক। একটা ফোন কোড স্ক্যান করবে, তারপর হাতে হাতে ঘুরবে, এক ডিভাইসের মতো: গোপন সব থাকবে ফোনেই।'), 'tvpass', 'TV + one phone passed around'),
     big(L('No, I’m playing on it', 'না, আমি এতে খেলব'), L('Host and play on this device. Everyone else joins on their phone.', 'এই ডিভাইসে পার্টি খোলো আর খেলো। বাকিরা নিজের ফোনে যোগ দেবে।'), 'hostplay', 'No, I’m playing on it'),
     h('p', { class: 'hint' }, L('Either way, every phone can open the table to see the board and the scores.', 'যেভাবেই খেলো, প্রত্যেক ফোনে টেবিল খুলে বোর্ড আর স্কোর দেখা যাবে।'))));
 }
@@ -340,11 +400,13 @@ function stopHost() {
 }
 
 const joinBase = () => H.info?.urls[0] ?? null;
-const joinUrl = () => (joinBase() ? `${joinBase()}/games/${G.meta.id}/#play` : null);
+const joinUrl = () => (joinBase() ? `${joinBase()}/games/${G.meta.id}/#${H.passPhone ? 'shared' : 'play'}` : null);
 const invite = () => h('button', { class: 'chip-btn', type: 'button', 'data-en': 'Invite', onclick: () => T.showInvite(joinUrl(), joinBase()) }, L('Invite', 'ডাকো'));
 
-async function hostMode(as) {
+async function hostMode(as, passPhone = false) {
   H.as = as;
+  H.passPhone = passPhone;
+  H.focus = {};
   document.body.classList.toggle('tv', as === 'tv');
   K.mount(center(h('p', { class: 'dim' }, L('Connecting…', 'যুক্ত হচ্ছে…'))));
   try {
@@ -365,16 +427,18 @@ async function hostMode(as) {
   H.rosterSeen = false;
   H.drawSig = null;
   const saved = K.store.get(key('host'), null);
-  if (saved?.match && Date.now() - saved.at < 6 * 3600e3) {
+  // A saved game resumes only in its own kind of mode: a party game never turns into a passed-phone one.
+  if (saved?.match && Date.now() - saved.at < 6 * 3600e3 && Boolean(saved.passPhone) === passPhone) {
     H.match = saved.match;
     H.lobby = saved.lobby;
     // A reload mid-game keeps that game's chat; a finished game has none.
-    Object.assign(H, { chat: saved.chat ?? {}, chatSeq: saved.chatSeq ?? 0, stats: saved.stats ?? null, recap: saved.recap ?? null });
+    Object.assign(H, { chat: saved.chat ?? {}, chatSeq: saved.chatSeq ?? 0, stats: saved.stats ?? null, recap: saved.recap ?? null, seatsOf: saved.seatsOf ?? {} });
   } else {
     H.match = null;
     H.lobby = true;
     H.stats = null;
     H.recap = null;
+    H.seatsOf = {};
     wipeChat();
   }
   H.sent.clear();
@@ -386,7 +450,7 @@ async function hostMode(as) {
   try { await H.link.ready; } catch { K.toast('Could not open the room'); }
   if (H.me) listenSelf();
   H.tick = setInterval(() => {
-    if (!H.match || H.lobby) return;
+    if (!H.match || H.lobby || paused()) return;
     const ev = G.tick(H.match, ctx());
     // A game that ends on the clock wipes its chat right away, events or not.
     if (ev || (Object.keys(H.chat).length && G.publicView(H.match).phase === 'over')) hostCommit(ev ?? []);
@@ -432,6 +496,7 @@ function hostEvent(ev) {
     return;
   }
   if (ev.type === 'act' && ev.data?.type === 'hello') {
+    if (ev.data.shared && !H.seatsOf[ev.pid]) { H.seatsOf[ev.pid] = []; H.sent.delete(ev.pid); hostDraw(); broadcast([]); }
     const device = String(ev.data.device ?? '').slice(0, 24);
     if (device && H.devices[ev.pid] !== device) {
       H.devices[ev.pid] = device;
@@ -440,14 +505,111 @@ function hostEvent(ev) {
     }
     return;
   }
+  if (ev.type === 'act' && ev.data && typeof ev.data === 'object' && sharedEvent(ev.pid, ev.data)) return;
   if (!H.match || H.lobby) return;
   if (ev.type === 'act' && H.match.players.some(p => p.id === ev.pid) && ev.data && typeof ev.data === 'object') {
     if (ev.data.type === 'chat') return hostChat(ev.pid, ev.data);
+    if (paused()) return; // nobody plays while the game is paused
     T.noteAct(H.stats, ev.pid);
     hostCommit(G.act(H.match, ev.pid, ev.data, ctx()));
-  } else if (ev.type === 'hw' && typeof ev.data?.event === 'string') {
+  } else if (ev.type === 'hw' && typeof ev.data?.event === 'string' && !paused()) {
     hostCommit(G.hostAct(H.match, { type: ev.data.event }, ctx()));
   }
+}
+
+// A passed phone: it holds several players (its seats) and shows one at a time,
+// exactly like one-device play. It tells the host who it is showing (focus).
+function sharedEvent(pid, d) {
+  if (d.type === 'seats') {
+    if (H.match && !H.lobby) return true;
+    const names = cleanNames((Array.isArray(d.names) ? d.names : []).map(n => String(n).slice(0, 16))).slice(0, G.meta.maxPlayers);
+    H.seatsOf[pid] = names.map(name => ({ id: `${pid}/${name.toLowerCase()}`, name }));
+    H.sent.delete(pid);
+    hostDraw();
+    broadcast([]);
+    if (d.start) hostStart();
+    return true;
+  }
+  const seats = H.seatsOf[pid];
+  if (!seats) return false;
+  const running = H.match && !H.lobby;
+  const mine = id => seats.some(s => s.id === id);
+  switch (d.type) {
+    case 'focus':
+      H.focus[pid] = d.seat && mine(d.seat) ? { seat: d.seat, manual: Boolean(d.manual) } : null;
+      H.sent.delete(pid);
+      broadcast([]);
+      return true;
+    case 'as':
+      if (running && !paused() && mine(d.seat) && d.a && typeof d.a === 'object') { T.noteAct(H.stats, d.seat); hostCommit(G.act(H.match, d.seat, d.a, ctx())); }
+      return true;
+    case 'host':
+      if (running && !paused() && d.a && typeof d.a === 'object') hostCommit(G.hostAct(H.match, d.a, ctx()));
+      return true;
+    case 'menu': // the passed phone runs the game, so it has the game menu too
+      if (!running) return true;
+      if (d.do === 'pause') hostPause(true);
+      else if (d.do === 'resume') hostPause(false);
+      else if (d.do === 'end') hostEnd();
+      else if (d.do === 'remove' && H.match.players.some(p => p.id === d.id)) hostRemove(d.id);
+      return true;
+    case 'again':
+      if (H.match) hostStart();
+      return true;
+    case 'lobby':
+      if (running) { H.lobby = true; H.recap = null; hostCommit([{ type: 'ambience', on: false }]); }
+      return true;
+  }
+  return false;
+}
+
+// What a passed phone gets: the next player to hand it to, or the player it is
+// showing, or the table. Never the TV's job to show any of it.
+function sharedBody(pid, seats, running, table) {
+  if (!running) return { kind: 'sharedLobby', title: G.meta.title, names: seats.map(s => s.name) };
+  const mine = seats.map(s => s.id).filter(id => H.match.players.some(q => q.id === id));
+  if (!mine.length) return { kind: 'wait', title: G.meta.title, text: 'A game is running. You’ll be dealt in next game. Open the table to watch.', table };
+  const names = Object.fromEntries(H.match.players.map(q => [q.id, q.name]));
+  const pend = G.pending(H.match).filter(id => mine.includes(id));
+  let f = H.focus[pid];
+  if (f && (!mine.includes(f.seat) || (!f.manual && !pend.includes(f.seat)))) f = H.focus[pid] = null;
+  if (f) return { kind: 'shared', names, focus: f.seat, manual: f.manual, view: G.playerView(H.match, f.seat) };
+  if (pend.length) return { kind: 'shared', names, handoff: pend[0], label: table.handoffLabel ?? null };
+  return { kind: 'shared', names, table };
+}
+
+const seatIds = () => Object.values(H.seatsOf).flat().map(s => s.id);
+
+// The host's game menu: pause, remove a player, end the game.
+function hostMenu() {
+  if (!H.match || H.lobby) return;
+  openGameMenu({
+    paused: paused(), min: G.meta.minPlayers, players: H.match.players, me: H.me,
+    pause: () => hostPause(true), resume: () => hostPause(false), remove: hostRemove, end: hostEnd,
+  });
+}
+function hostPause(on) {
+  setPaused(on);
+  H.sent.clear(); // every phone gets the paused screen, or its game back with the new clock
+  H.drawSig = null;
+  hostCommit([]);
+}
+function hostEnd() {
+  setPaused(false);
+  H.lobby = true;
+  H.recap = null;
+  hostCommit([{ type: 'ambience', on: false }]);
+}
+// A player leaves mid-game: the game starts again without them, scores kept.
+function hostRemove(id) {
+  if (H.match.players.length - 1 < G.meta.minPlayers) return K.toast(L(`You need at least ${G.meta.minPlayers} players.`, `অন্তত ${G.meta.minPlayers} জন লাগবে।`));
+  const name = hName(id);
+  const phone = Object.keys(H.seatsOf).find(pid => H.seatsOf[pid].some(s => s.id === id));
+  if (isBot(id)) H.bots = H.bots.filter(b => b.pid !== id);
+  else if (phone) H.seatsOf[phone] = H.seatsOf[phone].filter(s => s.id !== id);
+  else if (id !== H.me) { H.link.kick(id); H.roster = H.roster.filter(p => p.pid !== id); }
+  K.toast(L(`${name} left. The game starts again.`, `${name} চলে গেল। খেলা আবার শুরু।`));
+  hostStart();
 }
 
 function hostCommit(events) {
@@ -459,7 +621,7 @@ function hostCommit(events) {
     T.notePending(H.stats, G.pending(H.match));
     if (over && !H.stats.done) finishGame();
   }
-  K.store.set(key('host'), { match: H.match, lobby: H.lobby, at: Date.now(), chat: H.chat, chatSeq: H.chatSeq, stats: H.stats, recap: H.recap });
+  K.store.set(key('host'), { match: H.match, lobby: H.lobby, at: Date.now(), chat: H.chat, chatSeq: H.chatSeq, stats: H.stats, recap: H.recap, seatsOf: H.seatsOf, passPhone: H.passPhone });
   playEvents(events, 'host');
   hostDraw();
   sendWhenQuiet(events ?? []);
@@ -499,33 +661,43 @@ const mountAll = (...nodes) => K.mount(...nodes.filter(Boolean));
 
 function hostCtx() {
   return {
-    mode: 'party', nameOf: hName, players: H.match.players, narratorToggle,
-    online: H.roster.filter(p => p.online).map(p => p.pid),
+    mode: 'party', passPhone: H.passPhone, nameOf: hName, players: H.match.players, narratorToggle,
+    online: H.roster.filter(p => p.online).flatMap(p => H.seatsOf[p.pid]?.map(s => s.id) ?? [p.pid]),
     act: a => hostCommit(G.hostAct(H.match, a, ctx())),
     again: hostStart,
     lobby: () => { H.lobby = true; H.recap = null; hostCommit([{ type: 'ambience', on: false }]); },
   };
 }
 
-// On the TV the result shows first; a few seconds later the screen glides down to the recap.
-let recapScroll = null;
+// The end of a game: the result shows first; a few seconds later the TV turns
+// to the recap (the night in numbers), a page of its own so nothing scrolls.
+let recapTimer = null;
 function scrollToRecap() {
-  clearTimeout(recapScroll);
-  recapScroll = setTimeout(() => document.querySelector('.recap')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 6000);
+  clearTimeout(recapTimer);
+  recapTimer = setTimeout(() => { if (H.recap && !H.lobby) { H.recapPage = true; H.drawSig = null; hostDraw(); } }, 7000);
 }
+const recapPage = recap => h('main', { class: 'wide center recap-page' }, recap,
+  h('button', { class: 'ghost', type: 'button', 'data-en': '← Results', onclick: () => { H.recapPage = false; H.drawSig = null; hostDraw(); } }, L('← Results', '← ফলাফল')));
+const recapButton = () => h('button', { class: 'ghost', type: 'button', 'data-en': 'The night in numbers', onclick: () => { H.recapPage = true; H.drawSig = null; hostDraw(); } }, L('The night in numbers →', 'রাতের হিসাব →'));
 
 function hostDraw() {
   if (!H.match || H.lobby) { H.drawSig = null; return K.render(() => K.mount(lobbyScreen())); }
+  if (paused()) { H.drawSig = null; return K.render(() => K.mount(pausedScreen(() => hostPause(false), hostMenu))); }
   const view = G.publicView(H.match);
   const recap = view.phase === 'over' && H.recap ? T.recapNode(H.recap) : null;
   if (H.as === 'play') return playDraw(view, recap);
   const online = H.roster.filter(p => p.online).length;
   if (recap && !H.recapShown) { H.recapShown = true; scrollToRecap(); }
-  if (!recap) H.recapShown = false;
+  if (!recap) H.recapShown = H.recapPage = false;
+  const bar = h('div', { class: 'tv-bar' }, h('span', { class: 'dim' }, H.passPhone
+      ? (H.roster.some(p => H.seatsOf[p.pid] && p.online) ? L('The passed phone is connected', 'হাতের ফোন যুক্ত আছে') : L('The passed phone is not connected', 'হাতের ফোন যুক্ত নেই'))
+      : L(`${online} of ${H.match.players.length} phones connected`, `${H.match.players.length} টা ফোনের ${online} টা যুক্ত`)), langChip(), invite());
+  if (recap && H.recapPage) return K.render(() => mountAll(bar, recapPage(recap), menuButton(hostMenu)));
   K.render(() => mountAll(
-    h('div', { class: 'tv-bar' }, h('span', { class: 'dim' }, L(`${online} of ${H.match.players.length} phones connected`, `${H.match.players.length} টা ফোনের ${online} টা যুক্ত`)), langChip(), invite()),
+    bar,
     U.host(view, hostCtx()),
-    recap));
+    recap && recapButton(),
+    menuButton(hostMenu)));
 }
 
 // The host who plays switches between their own screen and the table. Their
@@ -563,7 +735,8 @@ function playDraw(view, recap) {
       act: a => { T.noteAct(H.stats, me); hostCommit(G.act(H.match, me, a, ctx())); },
     }), G.help?.(mine) ?? [])
     : U.host(view, hostCtx());
-  K.render(() => mountAll(bar, body, H.tab === 'table' && recap));
+  if (H.tab === 'table' && recap && H.recapPage) return K.render(() => mountAll(bar, recapPage(recap), menuButton(hostMenu)));
+  K.render(() => mountAll(bar, body, H.tab === 'table' && recap && recapButton(), menuButton(hostMenu)));
 }
 
 // While the narrator speaks a line, the phones' next screen waits, so nobody
@@ -588,23 +761,26 @@ function broadcast(events) {
   const batch = [];
   for (const p of H.roster) {
     if (!p.online || p.pid === H.me) continue;
+    const seats = H.seatsOf[p.pid];
     const inMatch = running && H.match.players.some(q => q.id === p.pid);
-    const body = inMatch ? { kind: 'view', view: G.playerView(H.match, p.pid), chat: channelsFor(p.pid), table }
+    const body = running && paused() ? { kind: 'paused', control: Boolean(seats), names: seats ? Object.fromEntries(H.match.players.map(q => [q.id, q.name])) : undefined }
+      : seats ? sharedBody(p.pid, seats, running, table) : inMatch ? { kind: 'view', view: G.playerView(H.match, p.pid), chat: channelsFor(p.pid), table }
       : running ? { kind: 'wait', title: G.meta.title, text: 'A game is running. You’ll be dealt in next game. Open the table to watch.', table }
       : { kind: 'lobby', title: G.meta.title, players: H.roster.map(r => r.name) };
-    const mine = [...shared, ...events.filter(e => e.to?.includes(p.pid))];
+    const mine = [...shared, ...events.filter(e => e.to?.some(id => id === p.pid || seats?.some(s => s.id === id)))];
     const sig = JSON.stringify(body);
     if (sig === H.sent.get(p.pid) && !mine.length) continue;
     H.sent.set(p.pid, sig);
-    batch.push([p.pid, { ...body, events: mine, now: Date.now() }]);
+    batch.push([p.pid, { ...body, events: mine, now: gameNow() }]);
   }
   if (batch.length) H.link.send(batch);
 }
 
 function hostStart() {
-  const roster = [...H.roster.map(p => ({ id: p.pid, name: p.name })), ...H.bots.map(b => ({ id: b.pid, name: b.name }))];
+  const roster = [...H.roster.flatMap(p => H.seatsOf[p.pid]?.map(s => ({ id: s.id, name: s.name })) ?? [{ id: p.pid, name: p.name }]), ...H.bots.map(b => ({ id: b.pid, name: b.name }))];
   if (roster.length < G.meta.minPlayers) return K.toast(`You need at least ${G.meta.minPlayers} players.`);
   if (roster.length > G.meta.maxPlayers) return K.toast(`${G.meta.maxPlayers} players max. Remove someone first.`);
+  setPaused(false);
   K.store.set(key('options'), H.options);
   const prev = H.match;
   const same = prev && prev.players.map(p => p.id).sort().join() === roster.map(p => p.id).sort().join();
@@ -629,14 +805,18 @@ function hostStart() {
 function lobbyScreen() {
   const base = joinBase();
   const tv = H.as === 'tv';
-  const n = H.roster.length + H.bots.length;
+  const n = H.roster.reduce((t, p) => t + (H.seatsOf[p.pid]?.length ?? 1), 0) + H.bots.length;
   const min = G.meta.minPlayers;
   const scoreOf = pid => H.match?.players.find(p => p.id === pid)?.score ?? 0;
   const now = Date.now();
   const botCards = H.bots.map(b => T.arrivalCard({ pid: b.pid, name: b.name, online: true }, {
     device: L('Bot', 'বট'), score: scoreOf(b.pid), onRemove: () => { H.bots = H.bots.filter(x => x !== b); hostDraw(); },
   }));
-  const cards = H.roster.map(p => {
+  const passed = L('Passed phone', 'হাতের ফোন');
+  const cards = H.roster.flatMap(p => {
+    const seats = H.seatsOf[p.pid];
+    if (seats?.length) return seats.map(s => T.arrivalCard({ pid: s.id, name: s.name, online: p.online }, { device: passed, score: scoreOf(s.id), onRemove: () => H.link.kick(p.pid) }));
+    if (seats) return [T.arrivalCard({ ...p, name: L('Passed phone: typing names…', 'হাতের ফোন: নাম লেখা হচ্ছে…') }, { device: H.devices[p.pid], onRemove: () => H.link.kick(p.pid) })];
     const age = now - (H.arrived.get(p.pid) ?? 0);
     const card = T.arrivalCard(p, {
       device: p.pid === H.me ? T.deviceKind() : H.devices[p.pid], fresh: age < 1400, me: p.pid === H.me, score: scoreOf(p.pid),
@@ -657,10 +837,10 @@ function lobbyScreen() {
     K.store.del('hostpid');
     K.go(tv ? 'hostplay' : 'tv');
   };
-  return h('main', { class: `wide host-lobby${tv ? ' tv-lobby' : ''}` },
+  return h('main', { class: `wide host-lobby${tv ? ' tv-lobby' : ' scrolls'}` }, // the TV's join wall fits the screen; a host's phone lobby (with settings) may scroll
     h('section', { class: 'join-panel' },
       h('h1', { class: 'logo small' }, G.meta.title),
-      tv && h('p', { class: 'join-call' }, L('Scan to join', 'স্ক্যান করে যোগ দাও')),
+      tv && h('p', { class: 'join-call' }, H.passPhone ? L('Scan with the phone you’ll pass around', 'যে ফোনটা হাতে হাতে ঘুরবে, সেটা দিয়ে স্ক্যান করো') : L('Scan to join', 'স্ক্যান করে যোগ দাও')),
       T.qrNode(joinUrl(), tv ? 300 : 220),
       h('p', { class: 'url' }, base ? base.replace(/^http:\/\//, '') : 'Not connected to WiFi'),
       h('p', { class: 'hint' }, H.info.app
@@ -671,15 +851,29 @@ function lobbyScreen() {
       h('div', { class: 'row-between' }, backBtn(L('← Menu', '← মেনু')), h('div', { class: 'chips' }, langChip(), narratorToggle())),
       meRow,
       h('h2', {}, L(`Players (${n})`, `খেলোয়াড় (${n})`)),
-      n ? h('ul', { class: 'lobby-list arrivals' }, cards, botCards) : h('p', { class: 'dim' }, L('Nobody yet. Scan the code to join.', 'এখনো কেউ নেই। কোড স্ক্যান করে যোগ দাও।')),
+      cards.length + botCards.length ? h('ul', { class: 'lobby-list arrivals' }, cards, botCards) : h('p', { class: 'dim' }, L('Nobody yet. Scan the code to join.', 'এখনো কেউ নেই। কোড স্ক্যান করে যোগ দাও।')),
       addBotBtn(n, G.meta.maxPlayers, () => { const k = (H.bots.at(-1)?.k ?? 0) + 1; H.bots.push({ pid: `bot:${k}`, k, name: botName(k) }); hostDraw(); }),
       h('button', { class: 'primary', type: 'button', disabled: n < min, onclick: hostStart, 'data-en': n < min ? 'Need more' : H.match ? 'Start next game' : 'Start game' },
         n < min ? L(`Need ${min - n} more player${min - n > 1 ? 's' : ''}`, `আরও ${min - n} জন দরকার`) : H.match ? L('Start next game', 'পরের খেলা শুরু') : L('Start game', 'খেলা শুরু')),
-      K.optionsForm(G.options, H.options, () => K.store.set(key('options'), H.options)),
-      T.hallNode(G.meta.id),
-      h('button', { class: 'link', type: 'button', onclick: switchTo }, tv ? 'I want to play on this device instead' : 'Make this device the TV instead'),
-      H.match && h('button', { class: 'link', type: 'button', onclick: () => { H.match = null; K.store.del(key('host')); hostDraw(); } }, 'Reset scores'),
-      !H.info.app && h('button', { class: 'link', type: 'button', onclick: shutdown }, 'Shut down the game server')));
+      // Settings, the Hall of Fame and the rarer buttons live in a panel, so the join wall fits the screen.
+      h('button', { class: 'ghost', type: 'button', 'data-en': 'Settings', onclick: () => openPanel(L('Settings', 'সেটিংস'),
+        K.optionsForm(G.options, H.options, () => K.store.set(key('options'), H.options)),
+        T.hallNode(G.meta.id),
+        h('button', { class: 'link', type: 'button', onclick: () => { closePanel(); switchTo(); } }, tv ? 'I want to play on this device instead' : 'Make this device the TV instead'),
+        H.match && h('button', { class: 'link', type: 'button', onclick: () => { closePanel(); H.match = null; K.store.del(key('host')); hostDraw(); } }, 'Reset scores'),
+        !H.info.app && h('button', { class: 'link', type: 'button', onclick: () => { closePanel(); shutdown(); } }, 'Shut down the game server')) }, L('⚙ Settings', '⚙ সেটিংস'))));
+}
+
+// A panel over the screen (settings and the like). It may scroll; the screen under it never does.
+let panel = null;
+function closePanel() { panel?.remove(); panel = null; }
+function openPanel(title, ...kids) {
+  closePanel();
+  panel = h('div', { class: 'invite-veil sheet-veil', onclick: e => { if (e.target === panel) closePanel(); } },
+    h('div', { class: 'sheet', role: 'dialog', 'aria-label': title },
+      h('div', { class: 'row-between' }, h('h2', {}, title), h('button', { class: 'chip-btn', type: 'button', 'data-en': 'Close', onclick: closePanel }, L('Close', 'বন্ধ'))),
+      ...kids.filter(Boolean)));
+  document.body.append(panel);
 }
 
 async function shutdown() {
@@ -694,7 +888,8 @@ async function shutdown() {
 // ---------------------------------------------------------------------------
 // A player's phone (party)
 // ---------------------------------------------------------------------------
-const Y = { pid: null, sub: null, sig: null, chat: null, peek: null, hello: false, last: null };
+const Y = { pid: null, sub: null, sig: null, chat: null, peek: null, hello: false, last: null, shared: false };
+const pidKey = () => (Y.shared ? 'sharedpid' : 'pid');
 
 function stopPlay() {
   Y.sub?.close();
@@ -703,10 +898,27 @@ function stopPlay() {
   Y.peek?.hide();
 }
 
-function playMode() {
-  Y.pid = K.store.get('pid', null);
+function playMode(shared) {
+  Y.shared = shared;
+  Y.pid = K.store.get(pidKey(), null);
   if (Y.pid) connect();
+  else if (shared) sharedJoin();
   else joinScreen();
+}
+
+// The passed phone joins the room by itself, then asks who is playing.
+async function sharedJoin(message) {
+  stopPlay();
+  K.mount(center(h('p', { class: 'dim' }, message ?? L('Connecting…', 'যুক্ত হচ্ছে…'))));
+  try {
+    const j = await R.join(L('Passed phone', 'হাতের ফোন'), Y.pid ?? undefined);
+    Y.pid = j.pid;
+    K.store.set(pidKey(), j.pid);
+    connect();
+  } catch (e) {
+    K.mount(center(h('h2', {}, L('Can’t reach the TV', 'টিভি পাওয়া যাচ্ছে না')), h('p', { class: 'dim' }, L('Same WiFi as the laptop?', 'ল্যাপটপের একই ওয়াইফাইতে আছ?')),
+      h('button', { class: 'primary', type: 'button', 'data-en': 'Try again', onclick: () => sharedJoin() }, L('Try again', 'আবার চেষ্টা করো'))));
+  }
 }
 
 function joinScreen(message) {
@@ -718,7 +930,7 @@ function joinScreen(message) {
     try {
       const j = await R.join(name, Y.pid);
       Y.pid = j.pid;
-      K.store.set('pid', j.pid);
+      K.store.set(pidKey(), j.pid);
       K.store.set('name', j.name);
       connect();
     } catch (e) {
@@ -756,7 +968,7 @@ function connect() {
   Y.peek ??= T.createTablePeek(peekScreen);
   K.mount(center(h('p', { class: 'dim' }, L('Connecting…', 'যুক্ত হচ্ছে…'))));
   // Tell the host what this device is, for the join wall.
-  const hello = () => { if (!Y.hello) { Y.hello = true; R.send(Y.pid, { type: 'hello', device: T.deviceKind() }); } };
+  const hello = () => { if (!Y.hello) { Y.hello = true; R.send(Y.pid, { type: 'hello', device: T.deviceKind(), shared: Y.shared }); } };
   Y.sub = R.listen(Y.pid, {
     onRoom: room => {
       if (!room) {
@@ -777,21 +989,77 @@ function connect() {
       playEvents(msg.events, 'player');
       // Chat and the table live in their own drawers: they never redraw the game screen.
       Y.chat.update(msg.kind === 'view' ? msg.chat : [], Y.pid);
-      Y.peek.update(msg.table ?? null);
-      const sig = JSON.stringify([msg.kind, msg.view, msg.players, msg.text]);
+      Y.peek.update(msg.kind === 'shared' ? null : msg.table ?? null);
+      const sig = JSON.stringify([msg.kind, msg.view, msg.players, msg.text, msg.names, msg.handoff, msg.focus, msg.manual, msg.kind === 'shared' ? msg.table : null]);
       if (sig === Y.sig) return;
       Y.sig = sig;
-      K.render(() => K.mount(playerScreen(msg)));
+      K.render(() => K.mount(...[playerScreen(msg), msg.kind === 'shared' && menuButton(sharedMenu(msg))].filter(Boolean)));
     },
     onGone: () => {
       Y.pid = null;
-      K.store.del('pid');
+      K.store.del(pidKey());
+      if (Y.shared) return sharedJoin();
       joinScreen('You were removed, or the game restarted. Join again.');
     },
   });
 }
 
+// The passed phone's screens: who's playing (in the lobby), then one-device play.
+function sharedScreen(msg) {
+  const send = d => R.send(Y.pid, d);
+  if (msg.kind === 'sharedLobby') {
+    const names = msg.names?.length ? [...msg.names] : K.store.get(key('names'), Array(Math.max(4, G.meta.minPlayers)).fill(''));
+    const list = h('div', { class: 'names' });
+    const draw = () => list.replaceChildren(...names.map((n, i) => h('div', { class: 'name-row' },
+      h('input', { value: n, placeholder: `Player ${i + 1}`, maxlength: 16, 'aria-label': `Player ${i + 1} name`, oninput: e => { names[i] = e.target.value; } }),
+      names.length > 1 && h('button', { class: 'x', type: 'button', 'aria-label': 'Remove player', onclick: () => { names.splice(i, 1); draw(); } }, '×'))));
+    draw();
+    const start = () => {
+      const clean = cleanNames(names);
+      if (clean.length < G.meta.minPlayers) return K.toast(L(`You need at least ${G.meta.minPlayers} players.`, `অন্তত ${G.meta.minPlayers} জন লাগবে।`));
+      if (clean.length > G.meta.maxPlayers) return K.toast(L(`${G.meta.maxPlayers} players max.`, `সর্বোচ্চ ${G.meta.maxPlayers} জন।`));
+      K.store.set(key('names'), names);
+      send({ type: 'seats', names: clean, start: true });
+    };
+    return h('main', { class: 'scrolls' },
+      h('div', { class: 'row-between' }, h('h2', {}, L('Who’s playing?', 'কে কে খেলছে?')), langChip()),
+      h('p', { class: 'hint' }, L('This phone goes round the table. The TV shows the rest. Settings are on the TV.', 'এই ফোন হাতে হাতে ঘুরবে। বাকি সব টিভিতে। সেটিংস টিভিতে।')),
+      list,
+      h('button', { class: 'ghost', type: 'button', 'data-en': '+ Add player', onclick: () => { if (names.length < G.meta.maxPlayers) { names.push(''); draw(); list.lastChild.querySelector('input').focus(); } } }, L('+ Add player', '+ খেলোয়াড় যোগ')),
+      h('button', { class: 'primary', type: 'button', 'data-en': 'Start', onclick: start }, L('Start', 'শুরু')));
+  }
+  const nameOf = id => msg.names?.[id] ?? '?';
+  if (msg.handoff) return K.handoff(nameOf(msg.handoff), msg.label, () => send({ type: 'focus', seat: msg.handoff }));
+  if (msg.focus) {
+    return K.withHelp(U.player(msg.view, {
+      mode: 'pass', me: msg.focus, nameOf, manual: msg.manual,
+      act: a => send({ type: 'as', seat: msg.focus, a }),
+      done: () => send({ type: 'focus', seat: null }),
+    }), G.help?.(msg.view) ?? []);
+  }
+  return U.host(msg.table, {
+    mode: 'pass', nameOf, players: Object.entries(msg.names ?? {}).map(([id, name]) => ({ id, name })), narratorToggle: () => null,
+    act: a => send({ type: 'host', a }),
+    actAs: (seat, a) => send({ type: 'as', seat, a }),
+    secretTurn: seat => K.render(() => K.mount(K.handoff(nameOf(seat), 'Secret turn', () => send({ type: 'focus', seat, manual: true })))),
+    again: () => send({ type: 'again' }),
+    lobby: () => send({ type: 'lobby' }),
+  });
+}
+
+// The passed phone runs the game, so it gets the game menu; the TV obeys it.
+const sharedMenu = msg => () => openGameMenu({
+  paused: msg.kind === 'paused', min: G.meta.minPlayers,
+  players: Object.entries(msg.names ?? {}).map(([id, name]) => ({ id, name })),
+  pause: () => R.send(Y.pid, { type: 'menu', do: 'pause' }),
+  resume: () => R.send(Y.pid, { type: 'menu', do: 'resume' }),
+  remove: id => R.send(Y.pid, { type: 'menu', do: 'remove', id }),
+  end: () => R.send(Y.pid, { type: 'menu', do: 'end' }),
+});
+
 function playerScreen(msg) {
+  if (msg.kind === 'paused') return pausedScreen(msg.control ? () => R.send(Y.pid, { type: 'menu', do: 'resume' }) : null, msg.control ? sharedMenu(msg) : null);
+  if (msg.kind === 'shared' || msg.kind === 'sharedLobby') return sharedScreen(msg);
   if (msg.kind === 'view') {
     const names = new Map((msg.view.players ?? []).map(p => [p.id, p.name]));
     return K.withHelp(U.player(msg.view, { mode: 'party', me: Y.pid, nameOf: id => names.get(id) ?? '?', act: a => R.send(Y.pid, a) }), G.help?.(msg.view) ?? []);

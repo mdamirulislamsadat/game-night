@@ -7,11 +7,11 @@
 //   GAMES=nashkota npm run e2e   (just one game)
 // Screenshots go to SHOTS (default: a temp folder, printed at the end).
 import puppeteer from 'puppeteer-core';
-import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { startRelay } from './server.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SHOTS = process.env.SHOTS ?? path.join(tmpdir(), 'game-night-shots');
@@ -35,7 +35,7 @@ const NAMES = ['Rafi', 'Nusrat', 'Tanvir', 'Mim', 'Arif', 'Sara', 'Kabir', 'Lami
 const LONG = 'Maximilian 🔥 Bad'; // 16 characters with an emoji: the longest name allowed
 
 mkdirSync(SHOTS, { recursive: true });
-const server = spawn(process.execPath, [path.join(ROOT, 'platform/server/relay.js')], { env: { ...process.env, PORT: String(PORT), NO_BEACON: '1' }, stdio: 'ignore' });
+const server = startRelay(PORT); // stops with this test, however it ends
 await new Promise(r => setTimeout(r, 700));
 // Muted: tests must never play narration or sounds through the owner's speakers.
 const browser = await puppeteer.launch({ executablePath: BROWSERS.find(existsSync), headless: true, args: ['--mute-audio'] });
@@ -58,7 +58,26 @@ async function page(label, view, isolated = true) {
 const shot = (p, name) => p.screenshot({ path: path.join(SHOTS, `${String(++shotNo).padStart(3, '0')}-${name}.png`) }).catch(() => {});
 
 // Nothing may spill off the side: no sideways scrolling on any screen.
+// Game screens never scroll: they fit the window, shrinking if they must
+// (kit.js fitScreen). Every check records how far each screen had to shrink, so
+// crowded screens can be trimmed; a game screen that still scrolls is an error.
+const FIT_WARN = 0.8;
+const fits = new Map(); // 'game · page · screen' → smallest fit seen
+async function checkFit(p, where) {
+  const r = await p.evaluate(() => (window.gnFit?.(), {
+    fit: Number(document.body.dataset.fit ?? 1), on: document.body.classList.contains('fit'),
+    over: document.documentElement.scrollHeight - innerHeight,
+    head: ([...document.querySelectorAll('#app h1, #app h2, #app h3, #app .phase-tag')].find(e => !e.closest('.help-panel'))?.innerText ?? '').replace(/\s+/g, ' ').slice(0, 40),
+  })).catch(() => null);
+  if (!r || !r.on) return;
+  if (r.over > 2) { errors.push(`${p.label} scrolls (${r.over}px too tall) at ${where}: ${r.head}`); await shot(p, `SCROLLS-${p.label}`); }
+  const key = `${p.label} · ${p.viewport().width}×${p.viewport().height} · ${r.head}`;
+  if (r.fit < FIT_WARN && !fits.has(key)) await shot(p, `TIGHT-${p.label}-${String(r.fit.toFixed(2)).slice(2)}`);
+  if (r.fit < (fits.get(key) ?? 9)) fits.set(key, r.fit);
+}
+
 async function checkLayout(p, where) {
+  await checkFit(p, where);
   const bad = await p.evaluate(() => {
     const w = document.documentElement.clientWidth;
     if (document.documentElement.scrollWidth <= w + 1) return null;
@@ -166,7 +185,7 @@ const over = async p => (await buttons(p)).some(b => END_BUTTONS.includes(b));
 // One device: the bot plays every seat on a tablet, rotating halfway through.
 // ---------------------------------------------------------------------------
 // Bangla-first games play their one-device game in English, to test the language switch.
-const BANGLA = ['sonargaon', 'noujuddho', 'shonakto'];
+const BANGLA = ['sonargaon', 'noujuddho', 'shonakto', 'bhan'];
 const banglaShare = p => p.evaluate(() => { const t = document.getElementById('app')?.innerText ?? ''; const bn = (t.match(/[ঀ-৿]/g) ?? []).length; const all = (t.match(/[A-Za-zঀ-৿]/g) ?? []).length; return all ? bn / all : 0; });
 
 async function onDevice(game, count) {
@@ -188,7 +207,7 @@ async function onDevice(game, count) {
   for (let step = 0; step < 2500; step++) {
     if (step === 30) { await p.setViewport(VIEW.tabletPort); await sleep(200); await shot(p, `${game}-device-portrait`); }
     if (step === 12 && BANGLA.includes(game)) { const share = await banglaShare(p); if (share > 0.08) errors.push(`${game}: English was chosen but ${Math.round(share * 100)}% of the screen is still Bangla`); }
-    if (step % 10 === 0) await checkLayout(p, `step ${step}`);
+    if (step % 10 === 0) await checkLayout(p, `step ${step}`); else await checkFit(p, `step ${step}`);
     if (await over(p)) { await checkLayout(p, 'game over'); await shot(p, `${game}-device-over`); await p.close(); return; }
     const acted = (await playerStep(p, memo)) || (await hostStep(p));
     if (acted) { idle = 0; continue; }
@@ -227,13 +246,13 @@ async function party(game, count, extra = async () => {}) {
   let idle = 0;
   for (let step = 0; step < 1500; step++) {
     if (step === 20) { await host.setViewport(VIEW.tabletPort); await phones[0].page.setViewport(VIEW.phoneLand); await sleep(200); }
-    if (step % 8 === 0) for (const p of [host, ...phones.map(x => x.page)]) await checkLayout(p, `step ${step}`);
+    for (const p of [host, ...phones.map(x => x.page)]) await (step % 8 === 0 ? checkLayout : checkFit)(p, `step ${step}`);
     if (step === 6) { await shot(host, `${game}-party-host`); await shot(phones[0].page, `${game}-party-phone`); await tableCheck(phones[0].page, game); }
     if (await over(host)) {
       await sleep(300);
       await checkLayout(host, 'game over');
       await shot(host, `${game}-party-over`);
-      await sleep(6500); // the TV scrolls down to the recap
+      await sleep(7600); // the TV turns to the recap page
       if (!(await host.$('.recap'))) errors.push(`${game}: no recap on the TV at the end`);
       await shot(host, `${game}-party-recap`);
       await extra({ host, phones, phase: 'over' });
@@ -253,6 +272,54 @@ async function party(game, count, extra = async () => {}) {
     await sleep(250);
   }
   throw new Error(`${game} party did not finish`);
+}
+
+// ---------------------------------------------------------------------------
+// TV + one passed phone: the TV shows the table; one phone scans the code, takes
+// everyone's names and goes round the table like one-device play.
+// ---------------------------------------------------------------------------
+async function tvPassed(game, count) {
+  const tv = await page(`${game}-tvpass`, VIEW.tabletLand, false);
+  await tv.goto(`${BASE}/games/${game}/#host`, { waitUntil: 'domcontentloaded' });
+  await sleep(300);
+  if (!(await click(tv, 'TV + one phone passed around'))) throw new Error('no passed-phone choice on the host screen');
+  await sleep(600);
+  while (await tv.evaluate(() => { const x = document.querySelector('button[aria-label^="Remove "]'); x?.click(); return Boolean(x); })) await sleep(150);
+  const ph = await page(`${game}-passed`, VIEW.phonePort);
+  await ph.goto(`${BASE}/games/${game}/#shared`, { waitUntil: 'domcontentloaded' });
+  try { await ph.waitForSelector('.name-row input', { timeout: 10000 }); } catch {
+    await shot(ph, `${game}-tvpass-NO-NAMES`); await shot(tv, `${game}-tvpass-NO-NAMES-tv`);
+    throw new Error(`the passed phone never showed the names screen: ${(await text(ph)).replace(/\s+/g, ' ').slice(0, 160)}`);
+  }
+  for (let i = 0; i < count; i++) {
+    const rows = await ph.$$('.name-row input');
+    if (i >= rows.length) await click(ph, '+ Add player');
+    const all = await ph.$$('.name-row input');
+    await all[i].click({ clickCount: 3 });
+    await all[i].type(NAMES[i]);
+  }
+  for (let left = (await ph.$$('.name-row input')).length; left > count; left--) await ph.evaluate(() => [...document.querySelectorAll('.name-row .x')].at(-1)?.click());
+  await shot(ph, `${game}-tvpass-names`);
+  await click(ph, 'Start', { exact: true });
+  await sleep(1200);
+  const memo = {};
+  let idle = 0;
+  for (let step = 0; step < 2500; step++) {
+    if (step === 8) { await shot(tv, `${game}-tvpass-tv`); await shot(ph, `${game}-tvpass-phone`); }
+    for (const x of [ph, tv]) await (step % 10 === 0 ? checkLayout : checkFit)(x, `step ${step}`);
+    if ((await over(ph)) || (await over(tv))) { await shot(tv, `${game}-tvpass-over`); await tv.close(); await ph.close(); return; }
+    const acted = (await playerStep(ph, memo)) || (await hostStep(ph));
+    if (acted) { idle = 0; continue; }
+    const now = await text(ph);
+    if (now !== memo.lastText) { memo.lastText = now; idle = 0; }
+    if (++idle > 60) {
+      await shot(ph, `${game}-tvpass-STUCK`);
+      await shot(tv, `${game}-tvpass-STUCK-tv`);
+      throw new Error(`${game} passed-phone game got stuck: ${now.replace(/\s+/g, ' ').slice(0, 200)}`);
+    }
+    await sleep(250);
+  }
+  throw new Error(`${game} passed-phone game did not finish`);
 }
 
 // The Table drawer on a phone: the shared screen, read only, with no buttons
@@ -309,7 +376,7 @@ async function hostPlays(game, count) {
   const memo = {};
   let idle = 0;
   for (let step = 0; step < 3000; step++) {
-    if (step % 8 === 0) for (const p of [host, ...phones.map(x => x.page)]) await checkLayout(p, `host plays step ${step}`);
+    for (const p of [host, ...phones.map(x => x.page)]) await (step % 8 === 0 ? checkLayout : checkFit)(p, `host plays step ${step}`);
     if (step === 4) await shot(host, `${game}-hostplays-me`);
     if (await over(host)) {
       await sleep(1600);
@@ -483,6 +550,7 @@ try {
     }
     const runs = [['one device', () => onDevice(game, deviceCount)], ['TV party', () => party(game, partyCount, game === 'nashkota' ? chatCheck : undefined)]];
     if (HOST_PLAYS.includes(game)) runs.push(['host plays', () => hostPlays(game, partyCount)]);
+    runs.push(['TV + passed phone', () => tvPassed(game, Math.min(deviceCount, 5))]);
     if (PRACTICE.includes(game)) runs.push(['practice with a bot', () => practice(game)]);
     for (const [mode, run] of runs) {
       const started = Date.now();
@@ -505,6 +573,8 @@ try {
   await browser.close();
   server.kill();
 }
+const tight = [...fits].filter(([, f]) => f < FIT_WARN).sort((a, b) => a[1] - b[1]);
+if (tight.length) console.log(`\nScreens shrunk to fit (below ${FIT_WARN}):\n${tight.map(([k, f]) => `  ${f.toFixed(2)}  ${k}`).join('\n')}`);
 console.log(`Screenshots: ${SHOTS}`);
 if (errors.length) {
   console.error(`\nERRORS:\n${errors.join('\n')}`);

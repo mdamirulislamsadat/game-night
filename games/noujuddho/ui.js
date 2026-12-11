@@ -2,7 +2,7 @@
 //   host(view)   the TV / table: both seas, the cyclone forecast, the fleets.
 //   player(view) hide your fleet, then fire when you're the captain.
 // Created by S.A.D.A.T.
-import { h, sfx, secretHint } from '../../platform/web/kit.js';
+import { h, sfx, secretHint, fillGrid } from '../../platform/web/kit.js';
 import { tr, num, lang, setLang } from '../../platform/web/i18n.js';
 import { SIZE, ROWS, SHIPS, ISLANDS, TEAMS, shipCells, randomFleet } from './game.js';
 
@@ -16,7 +16,7 @@ const langToggle = () => h('button', { class: 'chip-btn', type: 'button', onclic
 // A sea: 8×8 squares. Each square shows water, an island, a splash, fire, a
 // sunk hull, your own ships, or a ship lit up by the cyclone's lightning.
 // ---------------------------------------------------------------------------
-function sea(view, t, { mine = null, onCell = null, extra = null, title = null } = {}) {
+function sea(view, t, { mine = null, onCell = null, extra = null, title = null, cls: size = '' } = {}) {
   const S = view.teams[t].sea;
   const isles = new Map(view.islands.map(([r, c], i) => [`${r},${c}`, i]));
   const sunk = new Set(S.sunk.flatMap(s => s.cells.map(([r, c]) => `${r},${c}`)));
@@ -48,9 +48,16 @@ function sea(view, t, { mine = null, onCell = null, extra = null, title = null }
         : h('div', { class: cls, title: isles.has(k) ? B(ISLANDS[isles.get(k)].bn, ISLANDS[isles.get(k)].en) : null }, label));
     }
   }
-  return h('section', { class: `nj-sea team-${t}` },
+  return h('section', { class: `nj-sea team-${t} ${size}` },
     title && h('div', { class: 'nj-sea-head' }, h('b', {}, title), h('small', {}, B(`${num(S.left)}টা জাহাজ ভাসছে`, `${S.left} ships afloat`))),
-    h('div', { class: `nj-grid${onCell ? ' grid' : ''}` }, cells));
+    board(h('div', { class: `nj-grid${onCell ? ' grid' : ''}` }, cells)));
+}
+
+// The sea is as big as the space the screen leaves for it: always square, never scrolled.
+function board(grid) {
+  const box = h('div', { class: 'nj-box' }, grid);
+  fillGrid(grid, SIZE * SIZE, { cols: SIZE, gap: 3, box });
+  return box;
 }
 
 function forecastNote(view) {
@@ -88,7 +95,9 @@ function lastShot(view, ctx) {
 // ---------------------------------------------------------------------------
 export function host(view, ctx) {
   const over = view.phase === 'over';
-  return h('main', { class: 'nj wide' },
+  // The table wears the colour of the side whose shot it is (sides are public), then the winner's.
+  const side = view.phase === 'fire' ? view.turn : over && view.winner !== 'draw' ? view.winner : null;
+  return h('main', { class: 'nj wide fill', 'data-tint': side === null ? null : `team-${side}` },
     h('div', { class: 'nj-top' },
       h('div', {}, h('h1', { class: 'logo small' }, B('নৌযুদ্ধ', 'NOUJUDDHO')), h('p', { class: 'nj-turn' }, turnLine(view, ctx))),
       !ctx.viewer && h('div', { class: 'chips' }, ctx.mode === 'pass' && langToggle(), ctx.narratorToggle?.())),
@@ -99,7 +108,7 @@ export function host(view, ctx) {
     over && h('div', { class: 'row' },
       h('button', { class: 'primary', type: 'button', 'data-en': 'Play again', onclick: () => ctx.again() }, B('আবার খেলো', 'Play again')),
       ctx.mode === 'party' && h('button', { class: 'ghost', type: 'button', 'data-en': 'Back to lobby', onclick: () => ctx.lobby() }, B('লবিতে ফেরো', 'Back to lobby'))),
-    h('ol', { class: 'nj-log' }, [...view.log].reverse().slice(0, 5).map(e => h('li', { class: e.kind ?? '' }, tr(e)))));
+    h('ol', { class: 'nj-log optional' }, [...view.log].reverse().slice(0, 5).map(e => h('li', { class: e.kind ?? '' }, tr(e)))));
 }
 
 // ---------------------------------------------------------------------------
@@ -110,7 +119,7 @@ const P = { game: null, ships: {}, sel: 'padma', dir: 'right' };
 
 export function player(view, ctx) {
   if (P.game !== view.gameNo) Object.assign(P, { game: view.gameNo, ships: {}, sel: 'padma', dir: 'right' });
-  const root = h('main', { class: 'nj nj-player' });
+  const root = h('main', { class: `nj nj-player fill team-${view.me.team}${view.me.place ? ' placing' : ''}`, 'data-tint': `team-${view.me.team}` }); // the whole screen wears your fleet's colour
   const draw = () => root.replaceChildren(...parts(view, ctx, draw).filter(Boolean));
   draw();
   return root;
@@ -128,14 +137,16 @@ function parts(view, ctx, draw) {
     head,
     view.phase !== 'place' && forecastNote(view),
     lastShot(view, ctx),
-    view.phase === 'place'
-      ? h('p', { class: 'dim' }, B('শত্রুরা এখনো জাহাজ লুকাচ্ছে…', 'The enemy is still hiding its ships…'))
-      : sea(view, enemy, {
+    view.phase === 'place' && h('p', { class: 'dim' }, B('শত্রুরা এখনো জাহাজ লুকাচ্ছে…', 'The enemy is still hiding its ships…')),
+    // The enemy sea is the big one (that's where you aim); your own fleet is the small map.
+    h('div', { class: 'nj-pair' },
+      view.phase !== 'place' && sea(view, enemy, {
         title: B(`শত্রুর সাগর · ${teamName(enemy)}`, `Enemy sea · ${teamName(enemy)}`),
         mine: view.phase === 'over' ? view.fleets[enemy] : null,
         onCell: me.captain ? (r, c) => ctx.act({ type: 'fire', r, c }) : null,
+        cls: 'aim',
       }),
-    sea(view, t, { mine: me.fleet, title: B('তোমার বহর', 'Your fleet') }),
+      sea(view, t, { mine: me.fleet, title: B('তোমার বহর', 'Your fleet'), cls: view.phase === 'place' ? 'aim' : 'map' })),
     view.phase === 'over' && h('p', { class: 'dim' }, B('আবার খেলতে টিভি বা হোস্টের পর্দা দেখো।', 'The host starts the next game.')),
   ];
 }
@@ -149,7 +160,9 @@ function title(view, ctx) {
   return view.turn === me.team ? B(`${ctx.nameOf(view.teams[me.team].captain)} তাক করছে…`, `${ctx.nameOf(view.teams[me.team].captain)} is aiming…`) : B('শত্রু তাক করছে… মাথা নিচু!', 'The enemy is aiming… heads down!');
 }
 
-// Hiding: pick a ship, turn it, tap where its bow goes. Tap a ship to pick it up.
+// Hiding: pick a ship, then press on the sea. A silhouette shows where it will
+// sit (red if it doesn't fit); drag to move it, let go to drop it. Drag a placed
+// ship to move it; tap it to pick it up. Keyboard: Enter on a square still works.
 function placing(view, ctx, draw) {
   const isles = new Set(view.islands.map(([r, c]) => `${r},${c}`));
   const taken = (except) => {
@@ -163,6 +176,7 @@ function placing(view, ctx, draw) {
   };
   const fleet = Object.entries(P.ships).map(([id, p]) => ({ id, cells: shipCells(p, SHIPS.find(x => x.id === id).len) }));
   const at = (r, c) => fleet.find(s => s.cells.some(([a, b]) => a === r && b === c));
+  const len = id => SHIPS.find(x => x.id === id).len;
   const tap = (r, c) => {
     const hit = at(r, c);
     if (hit) { delete P.ships[hit.id]; P.sel = hit.id; return draw(); }
@@ -178,21 +192,70 @@ function placing(view, ctx, draw) {
     const ship = at(r, c);
     const cls = ['cell', isles.has(k) && 'isle', ship && 'own', ship && ship.id === P.sel && 'sel'].filter(Boolean).join(' ');
     const label = [c === 0 && h('i', { class: 'rl' }, rowName(r)), r === 0 && h('i', { class: 'cl' }, num(c + 1))];
-    cells.push(isles.has(k) ? h('div', { class: cls }, label) : h('button', { class: `${cls} slot`, type: 'button', 'aria-label': `${rowName(r)}${num(c + 1)}`, onclick: () => tap(r, c) }, label));
+    cells.push(isles.has(k) ? h('div', { class: cls, 'data-r': r, 'data-c': c }, label)
+      : h('button', { class: `${cls} slot`, type: 'button', 'data-r': r, 'data-c': c, 'aria-label': `${rowName(r)}${num(c + 1)}`, onclick: e => { if (e.detail === 0) tap(r, c); } }, label));
   }
-  return [
-    h('p', { class: 'dim' }, B('জাহাজ বাছো, ঘোরাও, তারপর সাগরে যেখানে মাথা রাখবে সেখানে ছোঁও। ভুল হলে জাহাজটা আবার ছুঁয়ে তুলে নাও।', 'Choose a ship, turn it, then tap where its bow goes. Tap a placed ship to pick it up again.')),
+  const grid = h('div', { class: 'nj-grid nj-place' }, cells);
+  const byKey = new Map(cells.map(el => [`${el.dataset.r},${el.dataset.c}`, el]));
+  const cellAt = e => { const el = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-r]'); return el && grid.contains(el) ? { r: Number(el.dataset.r), c: Number(el.dataset.c) } : null; };
+  // Where the bow goes when the finger is on `cell`, holding the ship `off` squares from its bow.
+  const bowAt = (d, cell) => d.dir === 'right' ? { r: cell.r, c: cell.c - d.off } : { r: cell.r - d.off, c: cell.c };
+  const ghost = (id, bow, dir) => {
+    for (const el of grid.querySelectorAll('.shade')) el.classList.remove('shade', 'bad');
+    if (!bow) return;
+    const ok = fits(id, bow.r, bow.c, dir);
+    for (const [r, c] of shipCells({ ...bow, dir }, len(id))) byKey.get(`${r},${c}`)?.classList.add('shade', ...(ok ? [] : ['bad']));
+  };
+  let drag = null; // { id, dir, off, at, moved, lift }
+  grid.addEventListener('pointerdown', e => {
+    const cell = cellAt(e);
+    if (!cell || isles.has(`${cell.r},${cell.c}`)) return;
+    e.preventDefault();
+    grid.setPointerCapture?.(e.pointerId);
+    const hit = at(cell.r, cell.c);
+    drag = hit
+      ? { id: hit.id, dir: P.ships[hit.id].dir, off: hit.cells.findIndex(([a, b]) => a === cell.r && b === cell.c), at: cell, moved: false, lift: true }
+      : { id: P.sel, dir: P.dir, off: 0, at: cell, moved: false, lift: false };
+    ghost(drag.id, bowAt(drag, cell), drag.dir);
+  });
+  grid.addEventListener('pointermove', e => {
+    const cell = cellAt(e);
+    if (drag) {
+      if (cell && (cell.r !== drag.at.r || cell.c !== drag.at.c)) { drag.at = cell; drag.moved = true; }
+      return ghost(drag.id, cell && bowAt(drag, cell), drag.dir);
+    }
+    if (e.pointerType === 'mouse') ghost(P.sel, cell && !at(cell.r, cell.c) && !isles.has(`${cell.r},${cell.c}`) ? cell : null, P.dir);
+  });
+  grid.addEventListener('pointerup', e => {
+    if (!drag) return;
+    const d = drag;
+    drag = null;
+    if (d.lift && !d.moved) { delete P.ships[d.id]; P.sel = d.id; P.dir = d.dir; sfx.select(); return draw(); } // a tap picks it up
+    const cell = cellAt(e);
+    if (!cell) return ghost(null); // dropped off the sea: nothing changes
+    const bow = bowAt(d, cell);
+    if (!fits(d.id, bow.r, bow.c, d.dir)) { sfx.buzz(); return ghost(null); }
+    P.ships[d.id] = { ...bow, dir: d.dir };
+    if (!d.lift) P.sel = SHIPS.find(x => !P.ships[x.id])?.id ?? P.sel;
+    sfx.select();
+    draw();
+  });
+  grid.addEventListener('pointercancel', () => { drag = null; ghost(null); });
+  grid.addEventListener('pointerleave', e => { if (!drag && e.pointerType === 'mouse') ghost(null); });
+  return [h('div', { class: 'nj-placing' },
+    h('div', { class: 'nj-ctl-top' },
+    h('p', { class: 'dim optional' }, B('জাহাজ বাছো, তারপর সাগরে আঙুল রাখো: ছায়া দেখাবে জাহাজটা কোথায় বসবে। টেনে সরাও, ছেড়ে দিলে বসে যাবে। বসানো জাহাজ টেনে সরানো যায়, ছুঁলে তুলে নেওয়া যায়।', 'Choose a ship, then press on the sea: a shadow shows where it will sit. Drag to move it, let go to drop it. Drag a placed ship to move it; tap it to pick it up.')),
     h('div', { class: 'grid nj-quick' },
       h('button', { class: 'pick', type: 'button', 'data-en': 'Random fleet', onclick: () => { P.ships = Object.fromEntries(randomFleet(view.islands).map(s => [s.id, { r: s.r, c: s.c, dir: s.dir }])); sfx.select(); draw(); } }, B('এলোমেলো সাজাও', 'Random fleet'))),
     h('div', { class: 'nj-shipbar' },
       SHIPS.map(s => h('button', { type: 'button', class: `chip-btn${P.sel === s.id ? ' on' : ''}${P.ships[s.id] ? ' placed' : ''}`, onclick: () => { P.sel = s.id; draw(); } }, `${B(s.bn, s.en)} ${'▬'.repeat(s.len)}`)),
-      h('button', { type: 'button', class: 'chip-btn', onclick: () => { P.dir = P.dir === 'right' ? 'down' : 'right'; draw(); } }, P.dir === 'right' ? B('↔ আড়াআড়ি', '↔ Across') : B('↕ লম্বালম্বি', '↕ Down'))),
-    h('section', { class: 'nj-sea' }, h('div', { class: 'nj-grid' }, cells)),
+      h('button', { type: 'button', class: 'chip-btn', onclick: () => { P.dir = P.dir === 'right' ? 'down' : 'right'; const p = P.ships[P.sel]; if (p) { if (fits(P.sel, p.r, p.c, P.dir)) p.dir = P.dir; else sfx.buzz(); } draw(); } }, P.dir === 'right' ? B('↔ আড়াআড়ি', '↔ Across') : B('↕ লম্বালম্বি', '↕ Down')))),
+    h('section', { class: 'nj-sea nj-place-sea' }, board(grid)),
+    h('div', { class: 'nj-ctl-bot' },
     h('div', { class: 'row' },
       h('button', { class: 'ghost', type: 'button', onclick: () => { P.ships = {}; P.sel = 'padma'; draw(); } }, B('মুছে ফেলো', 'Clear')),
       h('button', { class: 'primary', type: 'button', 'data-en': 'Lock it in', disabled: !done, onclick: () => ctx.act({ type: 'fleet', ships: Object.entries(P.ships).map(([id, p]) => ({ id, ...p })) }) }, B('বহর লুকিয়ে ফেলো', 'Lock it in'))),
-    h('p', { class: 'nj-secret' }, secretHint()),
-  ];
+    h('p', { class: 'nj-secret' }, secretHint())))];
 }
 
 // ---------------------------------------------------------------------------

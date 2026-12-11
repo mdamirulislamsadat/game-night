@@ -13,6 +13,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const PORT = Number(process.env.PORT) || 3000;
+// Started by a test (platform/test/server.js)? Then stop when the test goes, even if it was killed outright.
+if (process.send) process.on('disconnect', () => process.exit(0));
 const BEACON_PORT = 47777;
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SERVED = ['platform/web', 'games'].map(d => path.join(ROOT, d));

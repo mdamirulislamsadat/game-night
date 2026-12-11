@@ -427,3 +427,28 @@ Three ways, simplest first. Verify prices and limits on the live pages before ch
 - 9 (partly): The SHONAKTO portraits are cropped larger, with 3–6 per row depending on screen width. The faces themselves still need redrawing.
 - 1 and 10: SONARGAON's board fills the left side, with the island bar on the right and the river bar below.
 - Still to do: 5 (walk-through tutorials), 9 (redrawn faces), and full-screen boards for the other games.
+
+**BHAN refresh, done 11 Dec 2026:**
+- **Bangla first:** every word, rule, hint, dare and chat phrase, with English as a setting.
+- **Narration:** the owner's recorded tell-vote, tell-caught and tell-faker-win lines, plus kit sounds.
+- **Look:** a jatra-stage theme with the mask.
+- **Need help?:** the help button is in.
+- **Flash bug fixed:** "VOTE!" no longer shows on top of "Counting votes…" (flashes queue in kit.js).
+- **Dares:** all 45 have Bangla (dares.js, `drawDareBoth`), and the secret chat speaks both languages.
+- **Owner feedback while playing (11 Dec):**
+  - "The Bangla number gets cut out": Hind Siliguri's ১ is a tiny hook. Bangla digits now come from a Noto Sans Bengali digits-only font.
+  - "The options feel unrelated, so the Faker guesses easily": every pack is now split into families of 8 (street snacks, sweets, ghosts…). A caught Faker's 8 choices all come from the secret word's family.
+
+**New mode: TV + one phone passed around, done 11 Dec 2026:** the laptop is the TV (`#tvpass`). One phone scans the QR (`#shared`), types everyone's names, and is passed from hand to hand for secrets and votes. The TV shows the table. It runs on ordinary relay messages, so both relays work unchanged. The browser test plays every game this way.
+
+**More owner feedback while playing (11 Dec), all fixed:**
+- **"The scroll doesn't adjust":** first fixed by opening every screen at the top. The owner rejected that ("when it's at the top you can't see what's under, when it comes down you can't see what was up"). **Now nothing scrolls:** every game screen fits the window on every device and mode (kit.js `fitScreen`). Extras marked `.optional` drop first, wide screens flow into two columns, and only as a last resort the screen is scaled down. Boards and card walls size themselves to the space that's left (kit.js `fillGrid`). Only How to play, setup, the launcher and lobbies may scroll (`.scrolls`). Big screens were reworked rather than shrunk: SHONAKTO's walls, NOUJUDDHO's seas (enemy sea big, your fleet as the small map), BONRAJ's draft (compact pool, tap to see a beast, then Lock it in), SONARGAON's phone screen (board plus a dock; Build, Market, Deal, Money, your river and the log open as a sheet over the board), and the end screens (who was who and the scores in one list, kit.js `resultList`). The browser test fails any screen that still scrolls and lists every screen that had to shrink below 80%.
+- **"No exit, pause or remove player mid-game":** a ☰ game menu (platform/web/gamemenu.js) offers Pause (the game clock stops), Remove a player (the game starts again without them, scores kept), End this game and Exit to menu. The passed phone has it too.
+- **NOUJUDDHO:** each player's own screen is tinted red or blue for their fleet.
+- **Later idea:** let a game drop a leaving player without a fresh deal (a per-game `removePlayer`), for long games like SONARGAON.
+- **NOUJUDDHO placement silhouette (done):** while hiding the fleet, pressing on the sea shows the chosen ship's shadow (red if it doesn't fit). Drag to move it and let go to drop. Drag a placed ship to move it, or tap it to pick it up. A mouse shows the shadow on hover.
+- **Placement preview for other games (notes only, owner said not yet):** only where a player puts something with a shape or a position on a board, never where a plain tap is enough (votes, picks, cards to choose), because there it just confuses. Candidates:
+  - **SONARGAON:** building a village, town or road shows it on the spot before you confirm.
+  - **PATALPURI:** a hero's move shows the path and where they'll stand.
+  - **BONRAJ:** dragging an item onto a pack slot shows which beast gets it.
+  - Reuse NOUJUDDHO's pattern (pointer events plus a shade class on the target squares).

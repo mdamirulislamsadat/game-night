@@ -1,0 +1,2 @@
+  if (key.includes('fire') && !seen.has('dbg')) { seen.add('dbg'); console.log(await p.evaluate(() => [...document.querySelectorAll('.nj-grid')].map(g => ({ cls: g.className, st: g.getAttribute('style'), w: g.clientWidth, bw: g.parentElement.clientWidth, bh: g.parentElement.clientHeight, cols: getComputedStyle(g).gridTemplateColumns.slice(0, 60) })))); }
+  if (/over||জিতল|champion/i.test(st.t) && !seen.has('over')) { await snap('over'); break; }

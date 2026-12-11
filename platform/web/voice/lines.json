@@ -138,5 +138,37 @@
  "num-12": {
   "bn": "১২",
   "en": "12"
+ },
+ "tell-vote": {
+  "bn": "সময় শেষ! আঙুল তোলো — কে মিথ্যে বলছে? এই টেবিলেই একজন মুখোশ পরে চলছে।",
+  "en": "Time’s up! Point your fingers: who’s been lying? Someone at this table is wearing a mask."
+ },
+ "tell-caught": {
+  "bn": "ধরা পড়েছে! ...কিন্তু দাঁড়াও। শব্দটা ঠিক বলে দিলে, খেলা উল্টে যাবে।",
+  "en": "Caught! ...but wait. Guess the word, and the game turns around."
+ },
+ "tell-faker-win": {
+  "bn": "ফেকার জিতে গেল! তোমরা সবাই বোকা বনলে — মুখোশের পেছনে সে হাসছে মনে মনে।",
+  "en": "The Faker wins! You were all fooled. Behind the mask, they’re laughing inside."
+ },
+ "kit-count": {
+  "bn": "এক... দুই... তিন...",
+  "en": "One... two... three..."
+ },
+ "kit-shh": {
+  "bn": "শ্‌শ্‌শ্‌শ্‌... চুপ।",
+  "en": "(shhh... quiet.)"
+ },
+ "kit-hmm": {
+  "bn": "হুমমম...",
+  "en": "(a suspicious hmm)"
+ },
+ "kit-sigh": {
+  "bn": "হায় রে...",
+  "en": "(a sigh: alas...)"
+ },
+ "game-over": {
+  "bn": "খেলা শেষ! কেউ জিতল, কেউ হারল... কিন্তু গল্পটা সবার মনে রবে — আরেক দান হবে?",
+  "en": "Game over! Someone won, someone lost... but everyone will remember the story. One more round?"
  }
 }

@@ -1,0 +1,54 @@
+/* BHAN: a jatra stage after midnight. One bare bulb, a crimson curtain, and the
+   mask everybody wears: half smiling, half not. Created by S.A.D.A.T. */
+
+body.theme-bhan {
+  --bg: #0c0708; --panel: #1a0f11; --panel-2: #241417; --line: #3a2226;
+  --ink: #f6ece0; --dim: #b9a3a3; --accent: #ff4b4b; --accent-deep: #3d1418;
+  --amber: #ffc15c; --green: #63d9a0; --glow: rgba(255, 75, 75, .32); --on-accent: #fff;
+  /* The bulb above the table, and the curtain glowing red below it. */
+  --sky: radial-gradient(46% 30% at 50% -4%, rgba(255, 205, 130, .26) 0%, transparent 70%),
+         radial-gradient(120% 60% at 50% -12%, #3a1218 0%, var(--bg) 64%);
+}
+
+/* The mask (an inked jatra face, gold half smiling, crimson half frowning). */
+.bh-mask {
+  display: inline-block; width: var(--s, 48px); height: var(--s, 48px); flex: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CclipPath id='l'%3E%3Crect width='50' height='100'/%3E%3C/clipPath%3E%3C/defs%3E%3Cpath d='M50 6C78 6 90 28 88 52S70 94 50 94 14 76 12 52 22 6 50 6Z' fill='%23c4162e'/%3E%3Cpath clip-path='url(%23l)' d='M50 6C78 6 90 28 88 52S70 94 50 94 14 76 12 52 22 6 50 6Z' fill='%23f2b134'/%3E%3Cpath d='M50 6C78 6 90 28 88 52S70 94 50 94 14 76 12 52 22 6 50 6Z' fill='none' stroke='%23120708' stroke-width='5'/%3E%3Cpath d='M22 34Q32 26 42 33M58 33Q68 29 79 22' fill='none' stroke='%23120708' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M23 44Q33 35 43 44Q33 51 23 44ZM57 44Q67 37 77 44Q67 50 57 44Z' fill='%23120708'/%3E%3Ccircle cx='50' cy='24' r='4.5' fill='%23120708'/%3E%3Cpath d='M28 68Q39 79 50 69Q61 60 72 70' fill='none' stroke='%23120708' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M50 50L46 60H54Z' fill='%23120708' opacity='.55'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .55));
+}
+main.bh > .bh-mask, .bh .outcome .bh-mask { display: block; margin: 6px auto 2px; animation: bh-sway 5s ease-in-out infinite; transform-origin: 50% 0; }
+@keyframes bh-sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+@media (prefers-reduced-motion: reduce) { main.bh > .bh-mask, .bh .outcome .bh-mask { animation: none; } }
+
+.bh-top { margin-bottom: 4px; }
+.bh-brand { display: inline-flex; align-items: center; gap: 10px; font-family: var(--display); font-size: 26px; letter-spacing: .08em; color: var(--accent); }
+.bh-lang { min-height: 44px; }
+.me-bar { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; }
+.me-bar > :first-child { flex: 1; }
+
+/* The secret card: the mask on its back, the word big on its face. */
+body.theme-bhan .card-eye { border: 0; box-shadow: none; width: 84px; height: 84px; }
+body.theme-bhan .card-back .card-eye { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CclipPath id='l'%3E%3Crect width='50' height='100'/%3E%3C/clipPath%3E%3C/defs%3E%3Cpath d='M50 6C78 6 90 28 88 52S70 94 50 94 14 76 12 52 22 6 50 6Z' fill='%23c4162e'/%3E%3Cpath clip-path='url(%23l)' d='M50 6C78 6 90 28 88 52S70 94 50 94 14 76 12 52 22 6 50 6Z' fill='%23f2b134'/%3E%3Cpath d='M50 6C78 6 90 28 88 52S70 94 50 94 14 76 12 52 22 6 50 6Z' fill='none' stroke='%23120708' stroke-width='5'/%3E%3Cpath d='M22 34Q32 26 42 33M58 33Q68 29 79 22' fill='none' stroke='%23120708' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M23 44Q33 35 43 44Q33 51 23 44ZM57 44Q67 37 77 44Q67 50 57 44Z' fill='%23120708'/%3E%3Ccircle cx='50' cy='24' r='4.5' fill='%23120708'/%3E%3Cpath d='M28 68Q39 79 50 69Q61 60 72 70' fill='none' stroke='%23120708' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+body.theme-bhan .small .card-eye { width: 40px; height: 40px; }
+body.theme-bhan .card-hint { font-size: 17px; }
+body.theme-bhan .cat { font-size: 16px; }
+body.bangla .word { font-weight: 700; letter-spacing: 0; line-height: 1.15; }
+.word.unknown { color: var(--accent); }
+.role-tag.faker { color: var(--accent); }
+.role-tag.detective { color: var(--green); }
+.role-tag.joker { color: var(--amber); }
+
+/* The caught Faker's word list on the shared screen. */
+.bh .grid.words .pick { font-size: 20px; }
+
+/* Fits the screen, no scrolling. The phone keeps only what you act on. */
+.bh-rules { display: flex; flex-direction: column; gap: 6px; }
+.bh-rule { margin: 0; padding: 8px 12px; border-radius: 12px; background: var(--panel); border-left: 3px solid var(--amber, #ffc857); font-size: 17px; line-height: 1.35; }
+.bh-rule.event { border-left-color: var(--accent); }
+.bh-over { display: grid; gap: 18px 28px; align-items: start; }
+.bh-over-main, .bh-over-list { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+@media (min-aspect-ratio: 1/1) { .bh-over { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.bh-results li { padding: 7px 12px; font-size: 17px; }
+.bh-results .bh-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.bh-results .pts { min-width: 3.2em; text-align: right; font-weight: 800; }
+.bh-results .pts em { font-style: normal; color: var(--green); font-size: 14px; }

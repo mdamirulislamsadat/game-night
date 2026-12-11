@@ -45,10 +45,119 @@ export const signature = () => h('p', { class: 'signature' }, 'Created by ', h('
 // ---------------------------------------------------------------------------
 const screen = { holding: false, pending: null, holdUntil: 0, queued: null };
 
+// Game screens never scroll: everything fits the window. If a screen is taller
+// than the window, the whole screen is scaled down until it fits (the browser
+// test reports screens that shrink a lot, so they get trimmed instead). Screens
+// whose root is marked .scrolls (How to play, setup lists) scroll as usual.
+const MIN_FIT = 0.5;
+function setFit(f) { document.documentElement.style.setProperty('--fit', String(f)); }
+// Boards and card walls sized by fillGrid, laid out again whenever the screen is fitted.
+const layouts = new Set();
+const relayout = () => { for (const l of layouts) l(); };
+
+export function fitScreen() {
+  const app = document.getElementById('app');
+  const body = document.body;
+  if (!app) return;
+  const scrolls = !app.firstElementChild || [...app.children].some(el => el.classList.contains('scrolls'));
+  body.classList.toggle('fit', !scrolls);
+  body.classList.remove('fit-trim');
+  for (const m of app.querySelectorAll(':scope > main.fit-cols')) m.classList.remove('fit-cols');
+  setFit(1);
+  relayout();
+  let f = 1;
+  if (!scrolls) {
+    const page = document.documentElement;
+    const over = () => page.scrollHeight / innerHeight;
+    // 1. Too tall? Drop the extras (tips and other .optional bits).
+    if (over() > 1.002) { body.classList.add('fit-trim'); relayout(); }
+    // 2. Still too tall on a wide screen? Flow the screen into two columns.
+    if (over() > 1.002 && innerWidth > innerHeight * 1.15) {
+      for (const m of app.querySelectorAll(':scope > main')) {
+        const cs = getComputedStyle(m);
+        if (cs.display === 'flex' && cs.flexDirection === 'column' && !m.classList.contains('no-cols') && !m.classList.contains('fill')) m.classList.add('fit-cols');
+      }
+      relayout();
+    }
+    // 3. Last resort: scale the whole screen down, as little as possible. A
+    // search, not a ratio: two-column screens reflow unevenly as they scale.
+    if (over() > 1.002) {
+      const fitsAt = z => { setFit(z); relayout(); return over() <= 1.002; };
+      let lo = MIN_FIT, hi = 1;
+      if (fitsAt(lo)) {
+        for (let i = 0; i < 7; i++) { const mid = (lo + hi) / 2; if (fitsAt(mid)) lo = mid; else hi = mid; }
+      }
+      f = lo;
+      setFit(f);
+      relayout();
+    }
+    window.scrollTo(0, 0);
+  }
+  body.dataset.fit = f.toFixed(2);
+}
+let fitQueued = false;
+const queueFit = () => { if (fitQueued) return; fitQueued = true; requestAnimationFrame(() => { fitQueued = false; fitScreen(); }); };
+addEventListener('resize', queueFit);
+window.gnFit = fitScreen; // the browser test fits background pages, which skip redraws
+document.fonts?.addEventListener?.('loadingdone', queueFit);
+// A screen that changes inside (a ship placed, a card turned) is fitted again.
+if (typeof ResizeObserver !== 'undefined') {
+  const watch = () => { const app = document.getElementById('app'); if (app) new ResizeObserver(queueFit).observe(app); };
+  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', watch); else watch();
+}
+
+// A grid of same-shaped cards that fills the space its parent gives it, with no
+// scrolling: it picks the column count that makes the cards biggest. The grid
+// needs a bounded height (put it in a .fill-grow box inside a main.fill screen).
+// aspect = card width / picture height; extra = pixels under the picture (a name).
+// cols = a fixed column count (a game board). box = measure this element for the
+// space instead, and size the grid itself to its cards (so a board's own
+// background hugs its squares); the box gets the .fill-box class.
+export function fillGrid(grid, count, { aspect = 1, extra = 0, gap = 6, cols: fixed = 0, box = null } = {}) {
+  const lay = () => {
+    const cs = getComputedStyle(grid);
+    const px = k => parseFloat(cs[k]) || 0;
+    const padX = px('paddingLeft') + px('paddingRight') + (box ? px('borderLeftWidth') + px('borderRightWidth') : 0);
+    const padY = px('paddingTop') + px('paddingBottom') + (box ? px('borderTopWidth') + px('borderBottomWidth') : 0);
+    const W = (box ? box.clientWidth : grid.clientWidth) - padX;
+    const H = (box ? box.clientHeight : grid.clientHeight) - padY;
+    if (W <= 0 || H <= 0 || !count) return;
+    let best = { size: 0, cols: 1 };
+    for (let cols = fixed || 1; cols <= (fixed || count); cols++) {
+      const rows = Math.ceil(count / cols);
+      const size = Math.min((W - gap * (cols - 1)) / cols, ((H - gap * (rows - 1)) / rows - extra) * aspect);
+      if (size > best.size) best = { size, cols };
+    }
+    const size = Math.max(10, Math.floor(best.size));
+    grid.style.gridTemplateColumns = `repeat(${best.cols}, ${size}px)`;
+    if (box) grid.style.width = `${best.cols * size + gap * (best.cols - 1) + padX}px`;
+  };
+  const run = () => { if (grid.isConnected) lay(); else if (grid.dataset.laid) layouts.delete(run); };
+  layouts.add(run);
+  grid.dataset.laid = '1';
+  grid.classList.add(box ? 'fill-fixed' : 'fill-grid');
+  box?.classList.add('fill-box');
+  grid.style.gap = `${gap}px`;
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(run).observe(box ?? grid);
+  requestAnimationFrame(run);
+  return grid;
+}
+
 export function mount(...nodes) {
   screen.pending = null;
   screen.holding = false;
-  document.getElementById('app').replaceChildren(...nodes);
+  const app = document.getElementById('app');
+  app.replaceChildren(...nodes);
+  // Page-wide looks set by the screen (a team's colour, room for the menu button),
+  // done here rather than with CSS :has so older phone browsers get them too.
+  const tint = app.querySelector('[data-tint]')?.dataset.tint;
+  if (tint) document.body.dataset.tint = tint; else delete document.body.dataset.tint;
+  document.body.classList.toggle('has-gm', Boolean(app.querySelector('.gm-fab')));
+  document.body.classList.toggle('has-help', Boolean(app.querySelector('.help-fab')));
+  if (!app.querySelector(':scope > .scrolls')) return fitScreen();
+  document.body.classList.remove('fit');
+  setFit(1);
+  window.scrollTo(0, 0);
 }
 
 export function render(draw) {
@@ -60,6 +169,7 @@ export function render(draw) {
 export function suspense(text, ms = 2100) {
   screen.holdUntil = Date.now() + ms;
   screen.queued = null;
+  for (const old of document.querySelectorAll('.flash')) old.remove(); // the suspense owns the screen
   mount(h('main', { class: 'center suspense' }, h('div', { class: 'sus-text' }, tr(text))));
   sfx.drum();
   setTimeout(() => {
@@ -76,11 +186,24 @@ export function toast(text) {
   setTimeout(() => el.remove(), 2800);
 }
 
+// Flashes play one after another (never on top of each other, and never over a
+// suspense screen): a queue of up to two waits its turn.
+const flashQueue = [];
+let flashBusy = false;
 export function flash(text, tone = 'red') {
-  for (const old of document.querySelectorAll('.flash')) old.remove(); // a new flash replaces the last one
-  const el = h('div', { class: `flash ${tone}`, role: 'alert' }, tr(text));
+  if (flashQueue.length >= 2) flashQueue.shift();
+  flashQueue.push([text, tone]);
+  if (!flashBusy) nextFlash();
+}
+function nextFlash() {
+  const wait = (screen.holdUntil ?? 0) - Date.now();
+  if (wait > 0) { flashBusy = true; setTimeout(nextFlash, wait + 50); return; }
+  const item = flashQueue.shift();
+  if (!item) { flashBusy = false; return; }
+  flashBusy = true;
+  const el = h('div', { class: `flash ${item[1]}`, role: 'alert' }, tr(item[0]));
   document.body.append(el);
-  setTimeout(() => el.remove(), 1600);
+  setTimeout(() => { el.remove(); nextFlash(); }, 1600);
 }
 
 // ---------------------------------------------------------------------------
@@ -125,7 +248,7 @@ export function holdCard(face, { onPeek, small = false, cta } = {}) {
   const el = h('button', { class: `hold-card${small ? ' small' : ''}`, type: 'button', 'aria-label': 'Press and hold to see your secret' },
     h('div', { class: 'card-back' },
       h('div', { class: 'card-eye', 'aria-hidden': 'true' }),
-      h('div', { class: 'card-cta' }, cta ?? (small ? 'Hold to peek' : 'Press & hold')),
+      h('div', { class: 'card-cta' }, cta ?? (small ? L('Hold to peek', 'চেপে ধরে দেখো') : L('Press & hold', 'চেপে ধরো'))),
       !small && h('div', { class: 'card-hint' }, secretHint())),
     h('div', { class: 'card-face' }, face));
   const show = e => {
@@ -181,6 +304,17 @@ export function scoreboard(players, gains = {}) {
     h('span', { class: 'pts' }, String(p.score), gains[p.id] ? h('em', {}, ` +${gains[p.id]}`) : null))));
 }
 
+// Who was who and the scores in one list, best score first (end screens): half
+// the rows of two lists, so it fits a phone. role(id) gives a role pill, sub(id)
+// a note after the name, out(id) dims a player who died or was voted out.
+export function resultList(players, { role = () => null, sub = () => null, out = () => false, gains = {} } = {}) {
+  const rows = [...players].sort((a, b) => b.score - a.score);
+  return h('ul', { class: 'roles results' }, rows.map(p => h('li', { class: out(p.id) ? 'out' : '' },
+    h('span', { class: 'r-name' }, p.name, sub(p.id) && h('small', { class: 'dim' }, ` · ${sub(p.id)}`)),
+    role(p.id),
+    h('span', { class: 'pts' }, String(p.score), gains[p.id] ? h('em', {}, ` +${gains[p.id]}`) : null))));
+}
+
 // Tips on the waiting screens, like a loading screen that teaches (a game's
 // export tips: [{ bn, en } or text]). They go round in order, so none repeats
 // until all have shown.
@@ -209,7 +343,7 @@ export function withHelp(node, now = []) {
 export function tipNode() {
   if (!TIPS.length) return null;
   const t = TIPS[tipAt++ % TIPS.length];
-  return h('p', { class: 'tip' }, h('b', {}, L('Tip: ', 'টিপস: ')), tr(t));
+  return h('p', { class: 'tip optional' }, h('b', {}, L('Tip: ', 'টিপস: ')), tr(t)); // dropped first when the screen is tight
 }
 
 export function handoff(name, sub, onReady) {

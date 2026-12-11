@@ -1,6 +1,6 @@
 // BHOOTBARI screens: the shared table (narration, evidence board, the cast) and
 // each player's phone (role, night actions, ghost signs).
-import { h, holdCard, card, pickGrid, progress, scoreboard, timer, mount, signature } from '../../platform/web/kit.js';
+import { h, holdCard, card, pickGrid, progress, resultList, timer, mount, signature } from '../../platform/web/kit.js';
 import { TRAITS, CATS, ROOMS, SCORE, traitText, traitIcon, clueText } from './game.js';
 
 const ROLE = {
@@ -81,12 +81,9 @@ function overBlock(v, nameOf) {
   return [
     h('div', { class: `outcome ${humansWon ? 'crew' : 'faker'}` }, h('h1', {}, humansWon ? 'The living win' : 'The house wins'), h('p', {}, v.result.reason)),
     v.planted.length > 0 && h('p', { class: 'center-text big-line' }, `The evidence from night ${v.planted.join(' & ')} was planted by the Possessed!`),
-    h('h3', {}, 'Who was who'),
-    h('ul', { class: 'roles' }, v.players.map(p => h('li', { class: v.alive.includes(p.id) ? '' : 'out' },
-      h('span', {}, p.name, h('small', { class: 'dim' }, ` · ${v.chars[p.id].title}`)), pill(v.roles[p.id])))),
     v.result.loserDare && h('div', { class: 'dare' }, h('div', { class: 'dare-label' }, `The ${v.result.loserTeam}’ dare`), h('div', { class: 'dare-text' }, v.result.loserDare)),
-    h('h3', {}, 'Scores'),
-    scoreboard(v.players, v.gains),
+    h('h3', {}, 'Who was who · Scores'),
+    resultList(v.players, { role: id => pill(v.roles[id]), sub: id => v.chars[id].title, out: id => !v.alive.includes(id), gains: v.gains }),
   ];
 }
 

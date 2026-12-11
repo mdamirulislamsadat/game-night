@@ -133,7 +133,8 @@ export function host(view, ctx) {
     market(view),
     playersTable(view, ctx),
     logList(view.log.slice(-7), B('যা ঘটল', 'What happened')));
-  return h('main', { class: 'sg sg-host wide' },
+  side.querySelector('.sg-log')?.classList.add('optional');
+  return h('main', { class: 'sg sg-host wide fill' },
     h('div', { class: 'sg-host-grid' }, board, side),
     view.phase === 'over' && h('div', { class: 'row' },
       h('button', { class: 'primary', type: 'button', 'data-en': 'Play again', onclick: () => ctx.again() }, B('আবার খেলো', 'Play again')),
@@ -144,12 +145,12 @@ export function host(view, ctx) {
 // Your screen
 // ---------------------------------------------------------------------------
 // What you're in the middle of choosing on this screen (not part of the game).
-const L = { help: false, islandTab: 'build', riverTab: 'deal', mode: null, tab: 'build', showAll: false, nobanno: [], hex: null, deal: null, loan: null, counter: null };
+const L = { sheet: null, money: 'loans', mode: null, tab: 'build', showAll: false, nobanno: [], hex: null, deal: null, loan: null, counter: null };
 
 export function player(view, ctx) {
   // A new view from the game means the last choice went through: start fresh.
   L.mode = null; L.showAll = false; L.nobanno = []; L.hex = null;
-  const root = h('main', { class: 'sg sg-player' });
+  const root = h('main', { class: 'sg sg-player fill no-cols' });
   const draw = () => root.replaceChildren(...playerParts(view, ctx, draw).filter(Boolean));
   draw();
   return root;
@@ -169,7 +170,7 @@ function playerParts(view, ctx, draw) {
   let options = [];
   const listVerts = (verts, toAction, sort = true) => {
     const sorted = sort ? [...verts].sort((a, b) => vertScore(layout, b) - vertScore(layout, a)) : verts;
-    const shown = L.showAll ? sorted : sorted.slice(0, 8);
+    const shown = L.showAll ? sorted : sorted.slice(0, 6); // the best six; the rest on request
     markers = shown.map((v, i) => ({ kind: 'vert', id: v, label: num(i + 1) }));
     onPick = p => { if (p.kind === 'vert') act(toAction(p.id)); };
     options = shown.map((v, i) => pick(`${num(i + 1)} · ${vertText(layout, v)}`, `site ${i + 1}`, () => act(toAction(v)), { sub: B(`${num(vertScore(layout, v))} বিন্দু`, `${vertScore(layout, v)} dots`) }));
@@ -192,7 +193,7 @@ function playerParts(view, ctx, draw) {
     if (mine && c.village) {
       title = B('তোমার গ্রাম বসাও', 'Place your village');
       listVerts(c.village, v => ({ type: 'place', vert: v }));
-      panel = h('div', {}, h('p', { class: 'dim' }, B('বোর্ডে নম্বর ছুঁয়ে দাও, নয়তো নিচ থেকে বেছে নাও। বেশি বিন্দু মানে বেশি ফসল।', 'Tap a number on the board or choose below. More dots, more harvests.')), grid(options));
+      panel = h('div', {}, h('p', { class: 'dim optional' }, B('বোর্ডে নম্বর ছুঁয়ে দাও, নয়তো নিচ থেকে বেছে নাও। বেশি বিন্দু মানে বেশি ফসল।', 'Tap a number on the board or choose below. More dots, more harvests.')), grid(options));
     } else if (mine && c.road) {
       title = B('গ্রাম থেকে একটা রাস্তা বের করো', 'Run a road from your village');
       listEdges(c.road, e => ({ type: 'road', edge: e }));
@@ -247,38 +248,50 @@ function playerParts(view, ctx, draw) {
 
   const board = boardEl('me', { ...view.board, markers }, { onPick });
   const since = me.since ?? [];
-  // Where the choice being made belongs: the island (placing, building) or the river (rolling, buying, deals).
-  const islandChoice = view.phase === 'setup' || ['village', 'town', 'road', 'shikari', 'nobanno'].includes(L.mode);
   const now = h('div', { class: `sg-now${mine ? ' mine' : ''}` }, h('h2', {}, title), mine && diceNode(view));
   const acting = mine && view.phase === 'act' && !L.mode;
+  // Nothing scrolls: the board fills the screen, what to do now sits in the dock,
+  // and the toolbox opens as a sheet over the board (one tool at a time).
+  const SHEETS = {
+    build: [B('নির্মাণ', 'Build'), acting, () => buildTab(view, ctx, draw)],
+    market: [B('বাজার', 'Market'), acting, () => marketTab(view, ctx)],
+    scrolls: [B(`পত্র (${num(me.scrolls.length)})`, `Scrolls (${me.scrolls.length})`), acting, () => scrollTab(view, ctx, draw)],
+    deal: [B('লেনদেন', 'Deal'), acting, () => dealTab(view, ctx, draw)],
+    money: [B('টাকা', 'Money'), acting, () => moneyTab(view, ctx, draw)],
+    river: [B('তোমার নদী', 'Your river'), me.owned.length > 0 || me.jamin > 0, () => holdings(view, ctx)],
+    log: [B('কী ঘটল', 'What happened'), since.length > 0, () => logList(since.slice(-8), null)],
+    help: [B('সাহায্য', 'Help'), true, () => helpPanel(view)],
+  };
+  if (L.mode || (L.sheet && !SHEETS[L.sheet]?.[1])) L.sheet = null;
+  const open = id => { L.sheet = L.sheet === id ? null : id; draw(); };
+  const tabs = Object.entries(SHEETS).filter(([id, [, show]]) => show && id !== 'help');
+  // The sheet has the other tools along its top, so you can switch without closing it.
+  const sheet = L.sheet && h('section', { class: `sg-sheet sheet-${L.sheet}` },
+    h('div', { class: 'sg-sheet-head' },
+      h('nav', { class: 'sg-sheet-tabs' }, (L.sheet === 'help' ? [['help', SHEETS.help]] : tabs).map(([id, [label]]) =>
+        h('button', { type: 'button', class: `chip-btn${L.sheet === id ? ' on' : ''}`, 'data-en': id, onclick: () => { L.sheet = id; draw(); } }, label))),
+      h('button', { class: 'chip-btn sg-close', type: 'button', 'data-en': 'Close', onclick: () => open(L.sheet) }, B('বন্ধ ✕', 'Close ✕'))),
+    SHEETS[L.sheet][2]());
   return [
     h('header', { class: 'sg-top' },
       h('span', { class: 'sg-me' }, dot(color), h('b', {}, ctx.nameOf(me.id))),
       h('span', { class: 'sg-stat' }, h('b', {}, `${num(me.glory)}/${num(view.goal)}`), h('small', {}, B('গৌরব', 'glory'))),
       h('span', { class: 'sg-stat' }, h('b', {}, taka(me.taka)), h('small', {}, B('টাকা', 'taka'))),
       seasonChip(view),
-      h('button', { class: `chip-btn sg-help-btn${L.help ? ' on' : ''}`, type: 'button', onclick: () => { L.help = !L.help; draw(); } }, B('সাহায্য?', 'Need help?')),
+      h('button', { class: `chip-btn sg-help-btn${L.sheet === 'help' ? ' on' : ''}`, type: 'button', onclick: () => open('help') }, B('সাহায্য?', 'Need help?')),
       langToggle()),
-    L.help && helpPanel(view, () => { L.help = false; draw(); }),
-    board,
-    // The island: goods, building, the market, scrolls.
-    h('aside', { class: 'sg-island' },
-      h('h3', { class: 'sg-bar-title' }, B('দ্বীপ', 'The island')),
-      islandChoice && now, islandChoice && panel,
+    h('div', { class: 'sg-stage' }, board),
+    sheet,
+    h('aside', { class: 'sg-dock' },
+      now, panel,
       goodsRow(view),
-      acting && tools(view, ctx, draw, 'island')),
-    // The river: the roll, landing, buying, auctions, deals, loans, your ghats.
-    h('section', { class: 'sg-river' },
-      h('h3', { class: 'sg-bar-title' }, B('নদী', 'The river')),
-      !islandChoice && now, !islandChoice && panel,
-      acting && tools(view, ctx, draw, 'river'),
-      holdings(view, ctx),
-      logList(since.slice(-6), B('তোমার শেষ পালার পর থেকে', 'Since your last turn'))),
+      tabs.length > 0 && h('nav', { class: 'sg-dock-tabs' }, tabs.map(([id, [label]]) =>
+        h('button', { type: 'button', class: L.sheet === id ? 'on' : '', 'data-en': id, onclick: () => open(id) }, label)))),
   ];
 }
 
 // Need help: what you can do right now, and the rules people forget.
-function helpPanel(view, close) {
+function helpPanel(view) {
   const me = view.me, c = view.choices ?? {}, g = me.goods;
   const can = [];
   const mine = view.current === me.id;
@@ -295,8 +308,7 @@ function helpPanel(view, close) {
     if (!can.length) can.push(B('কিছু বানানোর মাল নেই? বাজারে বেচো-কেনো, বা সবাইকে লেনদেনের প্রস্তাব দাও।', 'Nothing to build? Trade at the market, or offer everyone a deal.'));
   }
   const tip = (bn, en) => h('li', {}, B(bn, en));
-  return h('section', { class: 'sg-help' },
-    h('div', { class: 'sg-row-head' }, h('h3', {}, B('সাহায্য', 'Help')), h('button', { class: 'chip-btn', type: 'button', onclick: close }, B('বন্ধ', 'Close'))),
+  return h('div', { class: 'sg-help' },
     h('h4', {}, B('এখন কী করতে পারো', 'What you can do now')),
     h('ul', {}, can.map(x => h('li', {}, x))),
     h('h4', {}, B('মনে রাখো', 'Remember')),
@@ -375,18 +387,6 @@ function actPanel(view, ctx, draw, P) {
   return { title: B('তোমার পালা: কী করবে?', 'Your turn: what now?'), panel: grid(quick) };
 }
 
-// The toolbox on your turn: build, market, deal, money, scrolls.
-function tools(view, ctx, draw, group = 'island') {
-  const ALL = { build: B('নির্মাণ', 'Build'), market: B('বাজার', 'Market'), scrolls: B(`পত্র (${num(view.me.scrolls.length)})`, `Scrolls (${view.me.scrolls.length})`), deal: B('লেনদেন', 'Deal'), money: B('টাকা', 'Money') };
-  const ids = group === 'island' ? ['build', 'market', 'scrolls'] : ['deal', 'money'];
-  const key = group === 'island' ? 'islandTab' : 'riverTab';
-  if (!ids.includes(L[key])) L[key] = ids[0];
-  const body = { build: buildTab, market: marketTab, deal: dealTab, money: moneyTab, scrolls: scrollTab }[L[key]](view, ctx, draw);
-  return h('section', { class: 'sg-tools' },
-    h('div', { class: 'sg-tabs', role: 'tablist' }, ids.map(id => h('button', { type: 'button', class: L[key] === id ? 'on' : '', onclick: () => { L[key] = id; draw(); } }, ALL[id]))),
-    body);
-}
-
 function buildTab(view, ctx, draw) {
   const me = view.me, c = view.choices, g = me.goods;
   const row = (label, cost, ok, onclick, note) => h('div', { class: 'sg-build' },
@@ -425,16 +425,22 @@ function stepper(value, set, max, step = 1) {
 
 // The deal composer: what you give and what you want, valued at market prices.
 function composer(view, { mine, them, send, label, D = L.counter }, draw) {
-  const side = (s, mineSide) => h('div', { class: 'sg-side-col' },
-    h('h4', {}, mineSide ? B('তুমি দেবে', 'You give') : B('তুমি চাও', 'You get')),
-    GOODS.map(k => h('div', { class: 'sg-line' }, h('span', {}, goodLabel(k)), stepper(s.goods[k] ?? 0, v => { s.goods[k] = v; draw(); }, mineSide ? mine.goods[k] : 9))),
-    h('div', { class: 'sg-line' }, h('span', {}, B('টাকা', 'Taka')), stepper(s.taka, v => { s.taka = v; draw(); }, mineSide ? mine.taka : them?.taka ?? 500, 25)));
+  // One row per good: what you give and what you get side by side (half the height of two lists).
+  const row = (label, give, get) => h('div', { class: 'sg-deal-row' }, h('span', {}, label), give, get);
+  const table = h('div', { class: 'sg-deal' },
+    row('', h('h4', {}, B('তুমি দেবে', 'You give')), h('h4', {}, B('তুমি চাও', 'You get'))),
+    GOODS.map(k => row(goodLabel(k),
+      stepper(D.give.goods[k] ?? 0, v => { D.give.goods[k] = v; draw(); }, mine.goods[k]),
+      stepper(D.get.goods[k] ?? 0, v => { D.get.goods[k] = v; draw(); }, 9))),
+    row(B('টাকা', 'Taka'),
+      stepper(D.give.taka, v => { D.give.taka = v; draw(); }, mine.taka, 25),
+      stepper(D.get.taka, v => { D.get.taka = v; draw(); }, them?.taka ?? 500, 25)));
   const worth = s => s.taka + GOODS.reduce((a, k) => a + (s.goods[k] ?? 0) * view.market.price[k], 0);
   const a = worth(D.give), b = worth(D.get);
   const empty = !a && !b;
   const unfair = Math.max(a, b) > 3 * Math.max(1, Math.min(a, b));
   return [
-    h('div', { class: 'sg-deal' }, side(D.give, true), side(D.get, false)),
+    table,
     h('p', { class: 'dim' }, B(`বাজারদরে: তুমি দিচ্ছ ${taka(a)}, পাচ্ছ ${taka(b)}।`, `At market prices: you give ${taka(a)}, you get ${taka(b)}.`), unfair && !empty ? h('b', { class: 'warn-text' }, B(' ন্যায্য বাণিজ্যের সীমা ছাড়িয়েছে।', ' Over the fair-trade limit.')) : null),
     tool(label, () => send(D.give, D.get), { disabled: empty, cls: 'go' }),
   ];
@@ -463,7 +469,11 @@ function moneyTab(view, ctx, draw) {
   const seg = (vals, cur, set, label) => h('div', { class: 'chips' }, vals.map(v => h('button', { type: 'button', class: `chip-btn${v === cur ? ' on' : ''}`, onclick: () => { set(v); draw(); } }, label(v))));
   const borrowerOwned = F.dir === 'lend' ? (others.find(o => o.id === F.to)?.owned ?? []) : me.owned;
   if (F.pledge != null && !borrowerOwned.includes(F.pledge)) F.pledge = null;
-  return h('div', { class: 'sg-tab-body' },
+  // Three parts, one at a time, so the sheet fits the screen.
+  const PARTS = { loans: B('দেনা আর মহাজন', 'Loans & Mohajon'), players: B('খেলোয়াড়দের ধার', 'Player loans'), mortgage: B('বন্ধক', 'Mortgages') };
+  if (!PARTS[L.money] || (L.money === 'players' && !others.length)) L.money = 'loans';
+  const part = {};
+  part.loans = () => [
     h('h4', {}, B('তোমার দেনা-পাওনা', 'Your loans')),
     loans.length ? loans.map(l => h('div', { class: 'sg-build' },
       h('div', {}, h('b', {}, l.borrower === me.id ? B(`দেনা ${l.lender === 'mohajon' ? 'মহাজনের কাছে' : `${ctx.nameOf(l.lender)}-এর কাছে`}: ${taka(l.owed)}`, `You owe ${l.lender === 'mohajon' ? 'the Mohajon' : ctx.nameOf(l.lender)} ${taka(l.owed)}`) : B(`${ctx.nameOf(l.borrower)} তোমার কাছে ঋণী: ${taka(l.owed)}`, `${ctx.nameOf(l.borrower)} owes you ${taka(l.owed)}`)),
@@ -472,24 +482,28 @@ function moneyTab(view, ctx, draw) {
       : h('p', { class: 'dim' }, B('কোনো দেনা-পাওনা নেই।', 'No loans.')),
     h('h4', {}, B('মহাজন', 'The Mohajon')),
     h('p', { class: 'dim' }, B('যে কেউ ধার পায়, সুদ সবচেয়ে চড়া। দেনা থাকলে জেতা যায় না।', 'Lends to anyone, at the steepest interest. Nobody wins while they owe him.')),
-    h('div', { class: 'chips' }, [100, 200, 400].map(x => tool(B(`${taka(x)} ধার`, `Borrow ${taka(x)}`), () => ctx.act({ type: 'mohajon', amount: x })))),
-    others.length > 0 && h('div', {},
-      h('h4', {}, B('খেলোয়াড়দের মধ্যে ধার', 'Loans between players')),
+    h('div', { class: 'chips' }, [100, 200, 400].map(x => tool(B(`${taka(x)} ধার`, `Borrow ${taka(x)}`), () => ctx.act({ type: 'mohajon', amount: x }))))];
+  part.players = () => [
+    h('div', { class: 'sg-loan-form' },
       seg(['lend', 'borrow'], F.dir, v => { F.dir = v; }, v => (v === 'lend' ? B('আমি ধার দেব', 'I lend') : B('আমি ধার চাই', 'I borrow'))),
       h('div', { class: 'chips' }, others.map(o => h('button', { type: 'button', class: `chip-btn${o.id === F.to ? ' on' : ''}`, onclick: () => { F.to = o.id; draw(); } }, dot(colorOf(view, o.id)), ` ${o.name}`))),
       seg(LOAN.amounts, F.amount, v => { F.amount = v; }, v => taka(v)),
       seg(LOAN.rates, F.rate, v => { F.rate = v; }, v => B(`${num(v * 100)}% সুদ`, `${v * 100}% interest`)),
       seg(LOAN.dues, F.due, v => { F.due = v; }, v => B(`${num(v)} ঋতুতে ফেরত`, `due in ${v}`)),
       seg([null, ...borrowerOwned], F.pledge, v => { F.pledge = v; }, v => (v == null ? B('বন্ধক নেই', 'No pledge') : B(`বন্ধক: ${sqLabel(v)}`, `Pledge: ${sqLabel(v)}`))),
-      tool(B('প্রস্তাব পাঠাও', 'Send the offer'), () => ctx.act({ type: F.dir, to: F.to, amount: F.amount, rate: F.rate, due: F.due, pledge: F.pledge }), { cls: 'go', disabled: F.dir === 'lend' && me.taka < F.amount })),
-    h('h4', {}, B('বন্ধক', 'Mortgages')),
+      tool(B('প্রস্তাব পাঠাও', 'Send the offer'), () => ctx.act({ type: F.dir, to: F.to, amount: F.amount, rate: F.rate, due: F.due, pledge: F.pledge }), { cls: 'go', disabled: F.dir === 'lend' && me.taka < F.amount }))];
+  part.mortgage = () => [
     me.owned.length ? me.owned.map(i => {
       const mort = view.board.mortgaged.includes(i);
       return h('div', { class: 'sg-build' },
         h('div', {}, h('b', {}, sqLabel(i)), h('small', {}, mort ? B(`বন্ধকে আছে · ছাড়াতে ${taka(Math.ceil(RING[i][3] / 2 * 1.1))}`, `mortgaged · ${taka(Math.ceil(RING[i][3] / 2 * 1.1))} to clear`) : B(`বন্ধক রাখলে পাবে ${taka(RING[i][3] / 2)}`, `mortgage for ${taka(RING[i][3] / 2)}`))),
         mort ? tool(B('ছাড়াও', 'Clear'), () => ctx.act({ type: 'unmortgage', sq: i }), { disabled: me.taka < Math.ceil(RING[i][3] / 2 * 1.1) })
           : tool(B('বন্ধক', 'Mortgage'), () => ctx.act({ type: 'mortgage', sq: i }), { disabled: (view.board.godowns[i] ?? 0) > 0 }));
-    }) : h('p', { class: 'dim' }, B('তোমার কোনো ঘাট নেই।', 'You own no squares yet.')));
+    }) : h('p', { class: 'dim' }, B('তোমার কোনো ঘাট নেই।', 'You own no squares yet.'))];
+  return h('div', { class: 'sg-tab-body' },
+    h('div', { class: 'chips sg-parts' }, Object.entries(PARTS).filter(([id]) => id !== 'players' || others.length).map(([id, label]) =>
+      h('button', { type: 'button', class: `chip-btn${L.money === id ? ' on' : ''}`, onclick: () => { L.money = id; draw(); } }, label))),
+    part[L.money]());
 }
 
 function scrollTab(view, ctx, draw) {
@@ -510,8 +524,7 @@ function scrollTab(view, ctx, draw) {
 function holdings(view, ctx) {
   const me = view.me;
   if (!me.owned.length && !me.jamin) return null;
-  return h('section', { class: 'sg-holdings' },
-    h('h3', {}, B('তোমার নদী', 'Your river')),
+  return h('div', { class: 'sg-holdings' },
     h('div', { class: 'chips' }, me.owned.map(i => h('span', { class: `sg-own${view.board.mortgaged.includes(i) ? ' mort' : ''}`, style: RING[i][0] === 'ghat' ? `--band:#${RIVER[RING[i][2]][0].toString(16).padStart(6, '0')}` : '' }, sqLabel(i), view.board.godowns[i] ? ` · ${view.board.godowns[i] === 5 ? B('বন্দর', 'Bandar') : num(view.board.godowns[i])}` : ''))),
     me.jamin > 0 && h('p', { class: 'dim' }, B(`জামিননামা: ${num(me.jamin)}টা`, `Bail bonds: ${me.jamin}`)));
 }

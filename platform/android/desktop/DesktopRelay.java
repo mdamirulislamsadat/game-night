@@ -25,6 +25,9 @@ public final class DesktopRelay {
         }, false);
         relay.start();
         System.out.println("Java relay listening on " + port);
-        Thread.currentThread().join();
+        // The protocol test holds this process's input open; when the test ends or
+        // is killed, the input closes and the relay stops with it.
+        while (System.in.read() != -1) { }
+        System.exit(0);
     }
 }

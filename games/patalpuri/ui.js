@@ -1,7 +1,7 @@
 // PATALPURI screens: the monster, the party and the dice log on the shared
 // screen; each hero's actions on their phone. In one-device mode without a
 // Cursed hero, nothing is secret, so the shared screen takes everyone's actions.
-import { h, pickGrid, progress, scoreboard, mount, signature, card } from '../../platform/web/kit.js';
+import { h, pickGrid, progress, resultList, mount, signature, card } from '../../platform/web/kit.js';
 import { CLASSES, SCORE } from './game.js';
 
 const hpBar = (hp, max) => {
@@ -44,9 +44,14 @@ function overBlock(v, nameOf) {
     h('div', { class: `outcome ${won ? 'crew' : 'faker'}` }, h('h1', {}, won ? 'Victory' : 'The dungeon feeds'), h('p', {}, v.result.reason)),
     v.cursed && h('p', { class: 'center-text big-line' }, `${nameOf(v.cursed)} was the Cursed hero${won ? ', and failed.' : ', and got their wish.'}`),
     v.mvp && h('p', { class: 'center-text' }, `MVP: ${nameOf(v.mvp)} with ${v.damage[v.mvp]} damage.`),
-    partyPanel(v, nameOf),
-    h('h3', {}, 'Scores'),
-    scoreboard(v.players, v.gains),
+    // Heroes and scores in one list, so the end fits a phone.
+    h('h3', {}, 'The party · Scores'),
+    resultList(v.players, {
+      role: id => v.heroes[id] && h('span', { class: 'dim' }, `${CLASSES[v.heroes[id].cls].icon} ${CLASSES[v.heroes[id].cls].name}`),
+      sub: id => (v.heroes[id]?.banished ? 'purged' : v.heroes[id]?.hp <= 0 ? 'spirit' : null),
+      out: id => (v.heroes[id]?.hp ?? 1) <= 0,
+      gains: v.gains,
+    }),
   ];
 }
 

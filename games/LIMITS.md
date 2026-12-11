@@ -42,7 +42,7 @@ None of them crashed, corrupted a game or leaked a secret.
 
 | Game | Update every phone at max players | Biggest screen sent |
 |---|---|---|
-| BHAN | 0.03 ms | 1.0 KB |
+| BHAN | 0.08 ms | 1.1 KB (both languages travel together) |
 | BHOOTBARI | 0.06 ms | 1.9 KB |
 | NASHKOTA | 0.04 ms | 1.2 KB |
 | BONRAJ | 0.05 ms | 5.4 KB |

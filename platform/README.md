@@ -29,6 +29,13 @@ same rules with no relay at all.
   - **In the game,** a slim bar shows who's connected, with an **Invite** button that brings the QR code back.
   - **Night cover:** an `ambience` event also darkens the TV (one candle) and plays wind and crickets loud enough to hide tapping.
   - The narrator and the room speaker live here.
+- **TV + one passed phone (`#tvpass`):** the TV as above. The QR code opens `#shared` on one phone, which joins by itself (stored as `sharedpid`), says `{type:'hello', shared:true}`, then sends everyone's names (`{type:'seats', names, start}`).
+  - The host keeps that phone's players in `H.seatsOf[pid]` (ids `pid/name`) and plays them like one-device play: the phone gets `{kind:'shared'}` with either the next player to hand it to (`handoff`), the player it is showing (`focus` plus that one `view`), or the `table`.
+  - The phone answers with `focus` (who is holding it), `as` (a move for one seat), `host` (a table button), `again` and `lobby`. No relay change: these ride on ordinary `act` messages.
+  - Ordinary phones can still join the same room with `#play`.
+- **Game menu (gamemenu.js):** a ☰ button on whichever device runs the game (the passed device, the TV, the host's own phone, or the passed phone, which sends `{type:'menu', do:'pause'|'resume'|'remove'|'end', id}`).
+  - **Pause** stops the game clock: `ctx().now` comes from `gameNow()`, which leaves out paused time, so deadlines keep their full time. Ticks, bots and moves wait, and phones get `{kind:'paused'}`.
+  - **Remove a player** starts the game again without them (scores kept). Games need no code for any of this.
 - **No (`#hostplay`):** the host joins the room as a player (stored as `hostpid`).
   - The host switches between **My screen** (their `playerView`) and **Table** (the shared screen with the host buttons).
   - The host's own screen only redraws when their view changes. A dot on Table says something happened there.
@@ -107,7 +114,9 @@ Return values from `startGame`/`act`/`hostAct`/`tick` are **events**:
 - `player(view, ctx)` returns one player's screen. `ctx`: `mode`, `me`, `nameOf`, `act(action)`, and in one-device mode `manual` + `done()` for secret turns.
 - `rules()` returns the How to play content.
 
-Build screens with the kit (`platform/web/kit.js`): `h`, `holdCard`, `card`, `orderList`, `pickGrid`, `progress`, `scoreboard`, `timer`, `handoff`, `optionsForm`, `toast`, `flash`, `suspense`.
+Build screens with the kit (`platform/web/kit.js`): `h`, `holdCard`, `card`, `orderList`, `pickGrid`, `progress`, `scoreboard`, `resultList`, `timer`, `handoff`, `optionsForm`, `toast`, `flash`, `suspense`, `fillGrid`.
+
+**No game screen scrolls.** `mount` fits every screen to the window (`fitScreen`): first it hides anything with the class `optional` (tips, logs, extra notes), then on wide screens it flows a flex-column `main` into two columns (opt out with `no-cols`), and last it scales the screen down (never below 50%). Design so the last step isn't needed: the phone shows what you act on, the table shows the rest. For a board or a wall of cards, give `main` the class `fill`, put the board in a `fill-grow` box and call `fillGrid(grid, count, { aspect, extra, cols, box })`: it picks the card size (and column count, unless `cols` is fixed) that fills the space left. With `box`, the grid is sized to its cards inside that box, so a board's background hugs its squares. End screens use `resultList` (who was who and the scores in one list). Only How to play, setup, the launcher and lobbies may scroll: their `main` has the class `scrolls`. The browser test fails a screen that scrolls and lists every screen shrunk below 80%.
 
 ### Move effects (`platform/web/motion/`)
 

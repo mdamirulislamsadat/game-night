@@ -1,4 +1,6 @@
-# BHAN
+# BHAN · ভান
+
+Created by S.A.D.A.T.
 
 Everyone gets the secret word, except the Fakers. Give clues that prove you
 know it, catch the Fakers before they blend in, and don't get voted out by
@@ -52,6 +54,14 @@ The losing side gets a dare at the end.
 Mirage Fakers don't know what they are, so they get no chat. When the game
 ends, every chat is deleted.
 
+## Bangla first (Dec 2026)
+
+- **Language:** every screen, word, rule, hint, dare and chat phrase is in Bangla, with English as a per-device setting (the EN / বাং button top right). Hints count Bangla letters the way people read them (“ফু”, not a lone vowel sign).
+- **Narrator:** the owner's recorded voice. "Time's up, who's lying?" at the vote, "Caught! …guess the word" when a Faker is caught, "The Faker wins" or "Bravo" at the end, plus a hum, a sigh, a gasp or a "shh" at smaller moments. Round styles show as subtitles only.
+- **Look:** a jatra stage after midnight, with one bare bulb, a crimson curtain and the half-smiling, half-frowning mask on every card back (`bhan.css`).
+- **Need help?:** a button under the controls shows what you can do right now, plus the tips.
+- **Flashes** queue one after another and never cover the vote count.
+
 ## Owner feedback (27 Nov 2026) and what changed
 
 | Feedback | Fix in v2 |
@@ -77,5 +87,6 @@ In one-device mode, press **B** on the keyboard instead.
 
 - `game.js`: the rules.
 - `ui.js`: the screens.
-- `words.js`: word packs. Each pair is two words close enough to confuse.
+- `words.js`: word packs, each word in English and Bangla. Each pair is two words close enough to confuse.
+- `bhan.css`: the jatra-stage theme and the mask.
 - `test.js`: plays 400 random games and checks the rules.

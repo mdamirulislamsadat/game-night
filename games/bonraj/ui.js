@@ -1,6 +1,6 @@
 // BONRAJ screens: the draft board and live arenas on the shared screen,
 // and each tamer's team and moves on their phone.
-import { h, pickGrid, progress, scoreboard, mount, signature } from '../../platform/web/kit.js';
+import { h, pickGrid, progress, scoreboard, signature } from '../../platform/web/kit.js';
 import { ELEMENTS, WHEEL, SCORE, MAX_EXCHANGES, EVOLVE_AT, beats } from './game.js';
 
 const icon = el => ELEMENTS[el].icon;
@@ -43,7 +43,7 @@ function arena(v, battle, nameOf) {
     battle.done
       ? h('p', { class: 'arena-result' }, battle.winner === 'draw' ? 'Draw!' : `${battle.sides.find(s => s.owner === battle.winner)?.name ?? 'Wild beasts'} wins`)
       : h('p', { class: 'hint' }, `Exchange ${battle.exchange + 1} of ${MAX_EXCHANGES} max`),
-    battle.log.length > 0 && h('ul', { class: 'arena-log' }, battle.log.map(l => h('li', {}, l))));
+    battle.log.length > 0 && h('ul', { class: 'arena-log optional' }, battle.log.map(l => h('li', {}, l))));
 }
 
 function standingsTable(v, nameOf) {
@@ -52,7 +52,7 @@ function standingsTable(v, nameOf) {
     h('span', { class: 'dim' }, `${s.wins}W ${s.losses}L ${s.draws}D · ${s.kos} KO`))));
 }
 
-const wheelHint = () => h('p', { class: 'hint wheel' }, WHEEL.map(a => `${icon(a)} beats ${WHEEL.filter(b => beats(a, b)).map(icon).join('')}`).join(' · '));
+const wheelHint = () => h('p', { class: 'hint wheel optional' }, WHEEL.map(a => `${icon(a)} beats ${WHEEL.filter(b => beats(a, b)).map(icon).join('')}`).join(' · '));
 
 // ---------------------------------------------------------------------------
 // Shared screen
@@ -66,9 +66,9 @@ export function host(v, ctx) {
         h('div', { class: 'phase-tag' }, `Game ${v.gameNo} · Draft pick ${v.pickNo + 1} of ${v.picks}`),
         h('h2', {}, `${nameOf(v.turn)}, pick a beast`),
         wheelHint(),
-        h('div', { class: 'grid beasts' }, v.pool.map(s => speciesCard(s))),
+        h('div', { class: 'grid beasts board' }, v.pool.map(s => speciesCard(s))),
         h('h3', {}, 'Teams'),
-        h('div', { class: 'teams' }, Object.entries(v.teams).map(([id, t]) => h('div', { class: 'team' }, h('b', {}, nameOf(id)), ' ', t.map(b => `${icon(b.el)} ${b.name}`).join(' · ') || '…'))));
+        h('div', { class: 'teams board-teams' }, Object.entries(v.teams).map(([id, t]) => h('div', { class: 'team' }, h('b', {}, nameOf(id)), ' ', t.map(b => `${icon(b.el)} ${b.name}`).join(' · ') || '…'))));
     case 'battle':
     case 'final':
       return h('main', { class: 'wide' },
@@ -111,13 +111,12 @@ export function host(v, ctx) {
 export function player(v, ctx) {
   const { nameOf, me } = ctx;
   const head = h('div', { class: 'me-bar' }, h('span', {}, nameOf(me)), h('span', { class: 'dim' }, v.phase === 'draft' ? 'Draft' : v.phase === 'final' ? 'Grand final' : `Round ${v.round}`));
-  const myTeam = () => h('div', { class: 'grid beasts' }, v.team.map(b => beastCard(b)));
+  // Your team as a compact strip: the full cards (with specials) are on the battle screen.
+  const myTeam = () => h('div', { class: 'grid beasts team-strip' }, v.team.map(b => beastCard(b, { compact: true })));
   switch (v.phase) {
     case 'draft':
       if (!v.myTurn) return h('main', {}, head, h('h2', {}, `${v.turnName} is picking…`), progress(v.pickNo, v.picks), h('h3', {}, 'Your team'), v.team.length ? myTeam() : h('p', { class: 'dim' }, 'Nobody yet.'), wheelHint());
-      return h('main', {}, head, h('h2', {}, 'Your pick!'), wheelHint(),
-        h('div', { class: 'grid beasts' }, v.pool.map((s, i) => speciesCard(s, { onclick: () => ctx.act({ type: 'draft', index: i }) }))),
-        v.team.length > 0 && [h('h3', {}, 'Your team'), myTeam()]);
+      return draftScreen(v, ctx, head, myTeam);
     case 'battle':
     case 'final':
       if (!v.battle) {
@@ -133,7 +132,7 @@ export function player(v, ctx) {
         v.lastBattle && arena(v, v.lastBattle, nameOf),
         h('h3', {}, 'Standings'), standingsTable(v, nameOf),
         h('h3', {}, 'Your team'), myTeam(),
-        h('p', { class: 'hint' }, `Beasts evolve at ${EVOLVE_AT} XP: 1 per knockout, 1 for surviving a win.`));
+        h('p', { class: 'hint optional' }, `Beasts evolve at ${EVOLVE_AT} XP: 1 per knockout, 1 for surviving a win.`));
     case 'over':
       return h('main', {}, head,
         h('div', { class: `you ${v.result.champion === me ? 'won' : 'lost'}` }, v.result.champion === me ? 'You are champion!' : `${nameOf(v.result.champion)} is champion`),
@@ -155,26 +154,26 @@ function battleScreen(v, ctx, head) {
   const s = pickFor(me, b);
   if (s.beast == null || mine.beasts[s.beast].hp === 0) s.beast = mine.beasts[mine.active].hp > 0 ? mine.active : mine.beasts.findIndex(x => x.hp > 0);
   const chosen = mine.beasts[s.beast];
-  const redraw = () => mount(battleScreen(v, ctx, head));
+  const redraw = () => root.replaceWith(battleScreen(v, ctx, head)); // in place: the menu and help buttons stay
   const actions = [
     ...Object.entries(ACTION_INFO).map(([key, [label, text]]) => ({ key, label, text })),
     { key: 'special', label: chosen.sp.name, text: chosen.spUsed ? 'Already used this battle.' : chosen.sp.text, disabled: chosen.spUsed },
   ];
-  return h('main', {}, head,
+  const root = h('main', {}, head,
     h('div', { class: 'foe' }, h('div', { class: 'hint' }, `${foe.name} has out:`), beastCard(foeBeast, { compact: true })),
-    b.log.length > 0 && h('ul', { class: 'arena-log' }, b.log.map(l => h('li', {}, l))),
+    b.log.length > 0 && h('ul', { class: 'arena-log optional' }, b.log.slice(-3).map(l => h('li', {}, l))),
     h('h3', {}, 'Send in'),
     // Every beast shows its matchup against the foe, right where you choose (Here to Slay's inline rules).
     h('div', { class: 'grid beasts' }, mine.beasts.map((x, i) => {
       const card = beastCard(x, {
-        chosen: s.beast === i, disabled: x.hp === 0,
+        chosen: s.beast === i, disabled: x.hp === 0, compact: true,
         onclick: () => { s.beast = i; if (s.action === 'special' && x.spUsed) s.action = null; redraw(); },
       });
       const up = beats(x.el, foeBeast.el), down = beats(foeBeast.el, x.el);
       if (x.hp > 0 && (up || down)) card.append(h('span', { class: `matchup ${up ? 'up' : 'down'}` }, up ? 'Strong ×1.5' : 'Weak ×0.6'));
       return card;
     })),
-    h('p', { class: 'hint' }, `${icon(chosen.el)} vs ${icon(foeBeast.el)}: ${beats(chosen.el, foeBeast.el) ? 'advantage!' : beats(foeBeast.el, chosen.el) ? 'disadvantage' : 'even'}`),
+    h('p', { class: 'hint optional' }, `${icon(chosen.el)} vs ${icon(foeBeast.el)}: ${beats(chosen.el, foeBeast.el) ? 'advantage!' : beats(foeBeast.el, chosen.el) ? 'disadvantage' : 'even'}`),
     h('h3', {}, 'Move'),
     h('div', { class: 'grid moves' }, actions.map(a => h('button', {
       type: 'button', class: `pick${s.action === a.key ? ' chosen' : ''}`, disabled: a.disabled,
@@ -182,6 +181,7 @@ function battleScreen(v, ctx, head) {
     }, a.label, h('small', {}, a.text)))),
     h('button', { class: 'primary', type: 'button', disabled: !s.action, onclick: () => ctx.act({ type: 'choose', beast: s.beast, action: s.action }) }, 'Lock it in'),
     wheelHint());
+  return root;
 }
 
 export function rules() {
@@ -202,4 +202,23 @@ export function rules() {
       h('li', {}, `Battle win +${SCORE.win}, draw +${SCORE.draw}, each knockout +${SCORE.ko}.`),
       h('li', {}, `Champion +${SCORE.champion}. Correct bet on the final +${SCORE.bet}.`)),
   ];
+}
+
+// Drafting: tap a beast to see its special, then lock it in (a tap can't draft
+// the wrong beast by accident). The pool is compact so it all fits on a phone.
+const draftSel = { key: null, i: null };
+function draftScreen(v, ctx, head, myTeam) {
+  const key = `${v.gameNo}:${v.pickNo}`;
+  if (draftSel.key !== key) Object.assign(draftSel, { key, i: null });
+  const redraw = () => root.replaceWith(draftScreen(v, ctx, head, myTeam));
+  const pick = draftSel.i == null ? null : v.pool[draftSel.i];
+  const root = h('main', { class: 'bj-draft' }, head,
+    h('h2', {}, 'Your pick!'),
+    wheelHint(),
+    h('div', { class: 'grid beasts pool' }, v.pool.map((s, i) => speciesCard(s, { compact: true, chosen: draftSel.i === i, onclick: () => { draftSel.i = i; redraw(); } }))),
+    h('div', { class: 'bj-pick' },
+      pick ? speciesCard(pick) : h('p', { class: 'dim' }, 'Tap a beast to see its special move.'),
+      h('button', { class: 'primary', type: 'button', disabled: !pick, onclick: () => ctx.act({ type: 'draft', index: draftSel.i }) }, 'Lock it in')),
+    v.team.length > 0 && h('div', { class: 'optional' }, h('h3', {}, 'Your team'), myTeam()));
+  return root;
 }

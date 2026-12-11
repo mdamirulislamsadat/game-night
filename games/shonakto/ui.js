@@ -3,7 +3,7 @@
 //   player(view) your side's wall, your guest (press and hold), and, when you
 //                are the asker, the questions and the "name the killer" button.
 // Created by S.A.D.A.T.
-import { h, sfx, holdCard } from '../../platform/web/kit.js';
+import { h, sfx, holdCard, fillGrid } from '../../platform/web/kit.js';
 import { tr, num, lang, setLang } from '../../platform/web/i18n.js';
 import { portrait } from '../../platform/web/art/portrait.js';
 import { QUESTIONS, TEAMS, MOTIVES, BN_NAMES, wallFor } from './game.js';
@@ -31,11 +31,14 @@ function guestCard(view, side, i, { onPick = null, onCross = null, mark = null }
   return h('div', { class: cls }, kids);
 }
 
+// A wall fills the space the screen leaves it: the faces size themselves to fit, never scroll.
 function wall(view, side, opts = {}) {
   const left = view.guests.length - view.teams[side].down.length;
-  return h('section', { class: `sk-wall team-${side}` },
+  const grid = h('div', { class: `sk-grid${opts.onPick ? ' grid' : ''}` }, view.guests.map((_, i) => guestCard(view, side, i, { onPick: opts.onPick, onCross: opts.onCross, mark: opts.mark?.(i) })));
+  fillGrid(grid, view.guests.length, { aspect: 1 / 1.05, extra: 26, gap: 6 });
+  return h('section', { class: `sk-wall team-${side} fill-grow` },
     opts.title && h('div', { class: 'sk-wall-head' }, h('b', {}, opts.title), h('small', {}, B(`${num(left)}জন বাকি`, `${left} left`))),
-    h('div', { class: `sk-grid${opts.onPick ? ' grid' : ''}` }, view.guests.map((_, i) => guestCard(view, side, i, { onPick: opts.onPick, onCross: opts.onCross, mark: opts.mark?.(i) }))));
+    grid);
 }
 
 function lastLine(view, ctx) {
@@ -59,12 +62,13 @@ function reveal(view, ctx) {
   return h('section', { class: 'sk-reveal' },
     h('p', { class: 'sk-kicker' }, B('খুনি', 'THE KILLER')),
     art(killer, 'big'),
+    h('div', { class: 'sk-reveal-text' },
     h('h2', {}, nameOf(killer)),
     h('p', { class: 'sk-scene' }, B('বিয়েবাড়ির ছাদে, ছুরি হাতে।', 'On the wedding-house roof, knife in hand.')),
     h('p', { class: 'sk-motive' }, h('b', {}, B('কারণ: ', 'Why: ')), B(motive.bn, motive.en)),
-    h('p', { class: 'dim' }, o.reason === 'wrong'
+    h('p', { class: 'dim optional' }, o.reason === 'wrong'
       ? B(`${teamName(1 - o.winner)} ভুল নাম বলেছিল। ${teamName(o.winner)}-এর অতিথি ছিল ${nameOf(other)}: নির্দোষ।`, `${teamName(1 - o.winner)} named the wrong guest. ${teamName(o.winner)}’s guest was ${nameOf(other)}: innocent.`)
-      : B(`${teamName(o.winner)} ঠিক চিনে ফেলেছে। তাদের নিজেদের অতিথি ${nameOf(other)}: নির্দোষ।`, `${teamName(o.winner)} named them right. Their own guest, ${nameOf(other)}, was innocent.`)));
+      : B(`${teamName(o.winner)} ঠিক চিনে ফেলেছে। তাদের নিজেদের অতিথি ${nameOf(other)}: নির্দোষ।`, `${teamName(o.winner)} named them right. Their own guest, ${nameOf(other)}, was innocent.`))));
 }
 
 // ---------------------------------------------------------------------------
@@ -73,18 +77,18 @@ function reveal(view, ctx) {
 export function host(view, ctx) {
   view = withGuests(view);
   const over = view.phase === 'over';
-  return h('main', { class: 'sk wide' },
+  return h('main', { class: 'sk wide fill' },
     h('div', { class: 'sk-top' },
       h('div', {}, h('h1', { class: 'logo small' }, B('শনাক্ত', 'SHONAKTO')), h('p', { class: 'sk-turn' }, turnLine(view, ctx))),
       !ctx.viewer && h('div', { class: 'chips' }, ctx.mode === 'pass' && langToggle(), ctx.narratorToggle?.())),
     over ? reveal(view, ctx) : lastLine(view, ctx),
-    h('div', { class: 'sk-walls' }, [0, 1].map(t => h('div', {},
+    h('div', { class: 'sk-walls' }, [0, 1].map(t => h('div', { class: 'sk-side' },
       h('p', { class: `sk-badge team-${t}` }, teamName(t), h('small', {}, ` · ${view.teams[t].members.map(ctx.nameOf).join(', ')}`)),
       wall(view, t, { title: B(`${teamName(t)} খুঁজছে`, `${teamName(t)} is hunting`), mark: i => (over && view.over.secrets[1 - t] === i ? 'secret' : null) })))),
     over && h('div', { class: 'row' },
       h('button', { class: 'primary', type: 'button', 'data-en': 'Play again', onclick: () => ctx.again() }, B('আবার খেলো', 'Play again')),
       ctx.mode === 'party' && h('button', { class: 'ghost', type: 'button', 'data-en': 'Back to lobby', onclick: () => ctx.lobby() }, B('লবিতে ফেরো', 'Back to lobby'))),
-    h('ol', { class: 'sk-log' }, [...view.log].reverse().slice(0, 6).map(e => h('li', { class: e.kind ?? '' }, tr(e)))));
+    h('ol', { class: 'sk-log optional' }, [...view.log].reverse().slice(0, 6).map(e => h('li', { class: e.kind ?? '' }, tr(e)))));
 }
 
 // ---------------------------------------------------------------------------
@@ -96,7 +100,7 @@ export function player(view, ctx) {
   view = withGuests(view);
   if (P.game !== view.gameNo) Object.assign(P, { game: view.gameNo, naming: false });
   P.naming = false;
-  const root = h('main', { class: 'sk sk-player' });
+  const root = h('main', { class: 'sk sk-player fill' });
   const draw = () => root.replaceChildren(...parts(view, ctx, draw).filter(Boolean));
   draw();
   return root;
@@ -118,10 +122,12 @@ function parts(view, ctx, draw) {
   const secret = view.guests[me.secret];
   const myGuest = view.phase !== 'over' && holdCard(h('div', { class: 'sk-mine' }, art(secret), h('b', {}, nameOf(secret)), h('small', {}, B('অন্য পক্ষ এই অতিথিকে খুঁজছে। মুখ সামলে!', 'The other side is hunting this guest. Keep a straight face!'))),
     { small: true, cta: B('তোমাদের অতিথি · চেপে ধরে দেখো', 'Your guest · press and hold') });
+  // While you ask, your own guest doesn't matter: it goes first if the screen is short.
+  if (myGuest && me.asker) myGuest.classList.add('optional');
 
   let action = null;
   if (me.asker && P.naming) {
-    action = h('div', {}, h('p', { class: 'dim' }, B('ভুল নাম বললে হেরে যাবে। নিশ্চিত?', 'A wrong name loses the game. Sure?')),
+    action = h('div', { class: 'sk-naming fill-grow' }, h('p', { class: 'dim' }, B('ভুল নাম বললে হেরে যাবে। নিশ্চিত?', 'A wrong name loses the game. Sure?')),
       wall(view, t, { onPick: i => ctx.act({ type: 'guess', guest: i }) }),
       h('button', { class: 'ghost', type: 'button', onclick: () => { P.naming = false; draw(); } }, B('← প্রশ্নে ফিরে যাও', '← Back to the questions')));
   } else if (me.asker && view.spoken) {
@@ -150,7 +156,7 @@ function parts(view, ctx, draw) {
       mark: i => (view.phase === 'over' && view.over.secrets[1 - t] === i ? 'secret' : null),
     }),
     myGuest,
-    side.asked.length > 0 && h('section', { class: 'sk-asked' }, h('h3', {}, B('তোমাদের প্রশ্ন', 'Your questions')),
+    side.asked.length > 0 && h('section', { class: 'sk-asked optional' }, h('h3', {}, B('তোমাদের প্রশ্ন', 'Your questions')),
       h('ul', {}, side.asked.map(id => h('li', {}, qText(id))))),
   ];
 }
